@@ -118,7 +118,12 @@ Code/
 | 2026-12-12 | P0 | System QA and Windows packaging (#13) |
 | 2026-12-13 | P0 | Final MVP demonstration and delivery preparation (#14) |
 
-Track daily checklists under [GitHub Issues](https://github.com/VenujaNilaweera/NJ-construction-Automation/issues).
+Track work in the [NJ Automation — Two-Week Development Sprint Kanban board](https://github.com/users/VenujaNilaweera/projects/5) and check off subtasks under [GitHub Issues](https://github.com/VenujaNilaweera/NJ-construction-Automation/issues).
+
+- [Week 1 — Frontend Complete](https://github.com/VenujaNilaweera/NJ-construction-Automation/milestone/1): 6 December 2026.
+- [Week 2 — Integrated MVP](https://github.com/VenujaNilaweera/NJ-construction-Automation/milestone/2): 13 December 2026.
+
+Use Backlog → Ready → In progress → In review → Done. Issue titles encode week (`W1`/`W2`), day (`D01`–`D14`) and priority (`P0` essential, `P1` important). Close an issue only when its checklist and acceptance criteria are satisfied.
 
 ## Git workflow
 
