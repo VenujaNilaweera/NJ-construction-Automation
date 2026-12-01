@@ -1,9 +1,9 @@
 # Integration guide — connecting this UI to the backend (next phase)
 
 ## Order of work
-1. **Electron package**: main process creates a frameless `BrowserWindow`, loads `out/index.html` (or a custom `app://` protocol),
+1. **Electron package**: main process creates a frameless `BrowserWindow` and serves `out/` through a privileged custom `app://` protocol (`protocol.handle`), loading `app://ui/index.html`,
    preload exposes `window.njDesktop = { minimize, toggleMaximize, close }` through `contextBridge` with context isolation on.
-   Note: Next static export uses absolute `/_next/...` paths; under `file://` set `assetPrefix`/use a custom protocol.
+   **Do not load `out/` via `file://`**: the export uses root-absolute paths (`/_next/...`, `/images/...`, `/equipment/...`), which resolve to the drive root under `file://`. The `app://` handler maps `/path` to `out/path` (and `/route/` to `out/route/index.html`), so every path works unchanged.
 2. **API client** `src/lib/api/client.ts`: base URL from an env/config value (backend on localhost), typed fetch helpers returning the
    types in `src/lib/types.ts`.
 3. **Replace mock data screen by screen**, in this order: Energy (simple REST) → Water → Alarms → Schedule → History.

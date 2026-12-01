@@ -13,11 +13,11 @@ export function AlarmList({ items }: { items: AlarmItem[] }) {
     <Card title="ALARM STATUS" right={<span style={{ display: 'flex', gap: 8 }}><Chip tone="bad">{active} active</Chip><Chip tone="info">{items.length - active} normal</Chip></span>}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 1, minHeight: 0 }}>
         {items.map(i => (
-          <div key={i.id} className={`arow ${i.active ? 'abad' : ''}`}>
+          <div key={i.id} id={`alarm-${i.id}`} className={`arow ${i.active ? 'abad' : ''}`}>
             <div className="atile"><A file={iconFile[i.kind]} size={100} /></div>
             <div style={{ flex: 1, minWidth: 0 }}><div className="an">{i.name}</div><div className="as">{i.source}</div></div>
             <A file={i.active ? 'status-alarm' : 'status-normal'} size={52} />
-            <Chip tone={i.active ? 'bad' : 'info'}>{i.active ? 'Alarm' : 'Normal'}</Chip>
+            <Chip fixed tone={i.active ? 'bad' : 'info'}>{i.active ? 'Alarm' : 'Normal'}</Chip>
           </div>
         ))}
       </div>
@@ -45,8 +45,8 @@ export function TemperatureCard({ t }: { t: TemperatureAlarm }) {
 export function AlarmLogCard({ entries }: { entries: AlarmLogEntry[] }) {
   return (
     <Card title={<span style={{ display: 'flex', alignItems: 'center', gap: 12 }}><A file="alarm-log" size={36} />ALARM LOG HISTORY</span>} style={{ flex: 1, minHeight: 0 }}>
-      <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        {entries.map(e => <div key={e.id} className="line" style={{ padding: '10px 0' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}><span className="an" style={{ fontSize: 16 }}>{e.name}</span><span className="as">{e.when}</span></span><Chip tone={e.state === 'Alarm' ? 'bad' : 'info'}>{e.state}</Chip></div>)}
+      <div className="scroll-list" style={{ flex: 1, minHeight: 0, marginBottom: 14 }}>
+        {entries.map(e => <div key={e.id} className="line" style={{ padding: '10px 0' }}><span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}><span className="an" style={{ fontSize: 16 }}>{e.name}</span><span className="as">{e.when}</span></span><Chip fixed tone={e.state === 'Alarm' ? 'bad' : 'info'}>{e.state}</Chip></div>)}
       </div>
       <ActionButton href="#" trailing={<Icon name="right" />}><A file="alarm-log" size={30} />Alarm Logs</ActionButton>
     </Card>

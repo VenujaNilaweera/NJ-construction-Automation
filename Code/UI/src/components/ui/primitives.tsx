@@ -12,7 +12,8 @@ export function Card({ title, right, children, className = '', style }: { title?
   );
 }
 export type Tone = 'good' | 'warn' | 'info' | 'bad';
-export const Chip = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`chip ${tone}`}><i />{children}</span>;
+/** `fixed`: equal-width status chip (Alarm / Normal …) so chips and the icons beside them line up in lists. */
+export const Chip = ({ tone, children, fixed }: { tone: Tone; children: ReactNode; fixed?: boolean }) => <span className={`chip ${tone}${fixed ? ' chip-fixed' : ''}`}><i />{children}</span>;
 
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange?: (v: boolean) => void; label: string }) {
   return <button type="button" role="switch" aria-checked={checked} aria-label={label} className="tg" onClick={() => onChange?.(!checked)} />;
@@ -23,9 +24,10 @@ export function Segmented<T extends string>({ items, value, onChange }: { items:
 export function RouteTabs({ items, active }: { items: { label: string; href: string; icon: IconName }[]; active: string }) {
   return <div className="seg2">{items.map(t => <Link key={t.href} href={t.href} className={t.href === active ? 'sel' : ''}><Icon name={t.icon} size={18} />{t.label}</Link>)}</div>;
 }
-export function ActionButton({ icon, children, href, onClick, trailing }: { icon?: IconName; children: ReactNode; href?: string; onClick?: () => void; trailing?: ReactNode }) {
+export function ActionButton({ icon, children, href, onClick, trailing, className = '' }: { icon?: IconName; children: ReactNode; href?: string; onClick?: () => void; trailing?: ReactNode; className?: string }) {
   const inner = <><span>{icon && <Icon name={icon} size={18} />}{children}</span>{trailing}</>;
-  return href ? <Link className="sbtn" href={href}>{inner}</Link> : <button type="button" className="sbtn" onClick={onClick}>{inner}</button>;
+  const cls = `sbtn ${className}`.trim();
+  return href ? <Link className={cls} href={href}>{inner}</Link> : <button type="button" className={cls} onClick={onClick}>{inner}</button>;
 }
 export function ReportButton({ icon = 'file', children, href, onClick, style }: { icon?: IconName; children: ReactNode; href?: string; onClick?: () => void; style?: CSSProperties }) {
   const inner = <><Icon name={icon} />{children}</>;

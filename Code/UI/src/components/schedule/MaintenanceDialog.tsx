@@ -1,5 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { playDialogOpen } from '@/lib/motion';
 import type { EquipmentId, MaintenanceEvent } from '@/lib/types';
 import { EQUIPMENT, iso, monthGrid, monthTitle, parse } from '@/lib/dates';
 import { IconButton, ReportButton } from '@/components/ui/primitives';
@@ -15,9 +16,11 @@ export function MaintenanceDialog({ events, initialDate, today, onClose, onSave 
   const move = (n: number) => setCur(c => { const x = new Date(c.y, c.m + n, 1); return { y: x.getFullYear(), m: x.getMonth() }; });
   const set = <K extends keyof MaintenanceDraft>(k: K, v: MaintenanceDraft[K]) => setD(p => ({ ...p, [k]: v }));
   const others = events.filter(e => e.date === d.date).length;
+  const scrimRef = useRef<HTMLDivElement>(null); const dlgRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { if (scrimRef.current && dlgRef.current) playDialogOpen(scrimRef.current, dlgRef.current); }, []);
   return (
-    <div className="scrim" onClick={onClose}>
-      <div className="dlg" role="dialog" aria-modal aria-label="Schedule maintenance" onClick={e => e.stopPropagation()}>
+    <div className="scrim" ref={scrimRef} onClick={onClose}>
+      <div className="dlg" ref={dlgRef} role="dialog" aria-modal aria-label="Schedule maintenance" onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '22px 28px', borderBottom: '1px solid var(--line)' }}>
           <div className="dti"><Icon name="wrench" size={24} /></div>
           <div><div className="an" style={{ fontSize: 22 }}>Schedule maintenance</div><div className="as">Pick a date, then set the time and repeat</div></div>

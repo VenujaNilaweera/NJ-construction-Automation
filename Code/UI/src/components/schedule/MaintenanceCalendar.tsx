@@ -71,10 +71,12 @@ export function MaintenanceCalendar({ events, today }: { events: MaintenanceEven
           <Card title={sel.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase().replace(',', '')} right={<span className="as">{dayEvents.length} task{dayEvents.length === 1 ? '' : 's'}</span>} style={{ padding: '16px 20px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{dayEvents.length ? dayEvents.map(e => <EventCard key={e.id} e={e} />) : <div className="as">Nothing scheduled.</div>}</div>
           </Card>
-          <Card title="UPCOMING" style={{ padding: '16px 20px', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+          <Card title="UPCOMING" style={{ padding: '16px 20px', flex: 1, minHeight: 0 }}>
+            <div className="scroll-list" style={{ flex: 1, minHeight: 0 }}>
             {upcoming.map(e => { const d = parse(e.date); return (
-              <div className="upr" key={e.id}><span className="dbx"><b>{d.toLocaleDateString('en-GB', { weekday: 'short' })}</b>{d.getDate()}</span><div style={{ flex: 1 }}><div className="an" style={{ fontSize: 16 }}>{e.title}</div><div className="as">{e.start} · {e.repeat ?? 'One-off'}</div></div><i className="dot" style={{ background: dvar(e.equipment) }} /></div>
+              <div className="upr" key={e.id}><span className="dbx">{d.toLocaleDateString('en-GB', { weekday: 'short' })}<b>{d.getDate()}</b></span><div style={{ flex: 1 }}><div className="an" style={{ fontSize: 16 }}>{e.title}</div><div className="as">{e.start} · {e.repeat ?? 'One-off'}</div></div><i className="dot" style={{ background: dvar(e.equipment) }} /></div>
             ); })}
+            </div>
           </Card>
         </div>
       </div>

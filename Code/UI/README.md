@@ -8,10 +8,11 @@ controller connection exists yet. See `docs/` for the full explanation.
 
 | Layer | Technology | Role |
 |---|---|---|
-| Desktop shell | Electron *(added in the integration phase)* | Hosts the UI in a Windows window |
-| Framework | Next.js 14 (App Router) + React 18 + TypeScript | Pages, routing, components, type safety |
+| Desktop shell | Electron (`electron/main.js`, `electron/preload.js`) | Hosts the UI in a frameless Windows window |
+| Framework | Next.js 16 (App Router) + React 19 + TypeScript | Pages, routing, components, type safety |
 | Styling | Tailwind CSS + CSS variables | Dark/light themes from one set of design tokens |
 | Charts | Apache ECharts | History and Daily consumption charts |
+| Animation | Motion + View Transitions API | Screen entrance, dialog open, circular theme switch, hover feedback (`src/lib/motion.ts`) |
 | Icons | lucide-react + custom SVG kits | UI icons; water-equipment and alarm illustrations |
 | Backend (later) | Python FastAPI + InfluxDB | Live data, history, alarms, schedules |
 
@@ -23,6 +24,22 @@ npm run dev          # http://localhost:3000
 npm run build        # static export to ./out (what Electron will load)
 npm run typecheck
 ```
+
+### Run as the desktop app (Electron)
+
+```bash
+npm run app            # build the UI, then open it in Electron (production mode, loads out/ via app://)
+```
+
+While developing, keep the dev server running and open Electron on top of it (hot reload works):
+
+```bash
+npm run dev            # terminal 1
+npm run electron:dev   # terminal 2 — opens http://localhost:3000 inside Electron
+```
+
+The window is frameless; the title bar's minimise / maximise / close buttons go through `window.njDesktop`
+(`electron/preload.js`). Drag the window by the empty part of the title bar.
 
 ## Screens (routes)
 
@@ -47,6 +64,7 @@ src/
     energy/ water/ alarms/ schedule/ history/    feature components (one folder per module)
     charts/            EChart wrapper + chart option builders
   lib/                 types.ts (domain model), mock.ts (sample data), dates.ts, desktop.d.ts (Electron bridge types)
+electron/              main.js (window, app:// protocol, window-control IPC), preload.js (njDesktop bridge)
 public/                equipment/ (water SVGs), alarms/ (alarm SVGs)
 docs/                  ARCHITECTURE.md, DESIGN-SYSTEM.md, INTEGRATION-GUIDE.md
 ```

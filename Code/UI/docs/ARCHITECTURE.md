@@ -56,7 +56,6 @@ history source selection and range/metric tabs; report format selector. None of 
 | Report generation (PDF/Excel/CSV) | `ReportButton` handlers; generate in the backend |
 | Electron main/preload | `window.njDesktop` is typed in `lib/desktop.d.ts`; implement in the Electron package |
 | Authentication, roles | Not in scope of the UI phase |
-| Main-menu photo and DIMO logo | Place images in `public/` and set them on `.hero` / `.about` |
 
 ## 8. Honest limitations to mention
 - Everything is sample data, labelled "Sample values · Not live" in every header.

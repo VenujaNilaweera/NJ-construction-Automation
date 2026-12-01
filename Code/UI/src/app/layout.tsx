@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/shell/ThemeProvider';
+import { DemoAlarmNotification } from '@/components/alarms/AlarmNotification';
+import '@fontsource-variable/inter';
 import './globals.css';
 
 export const metadata: Metadata = { title: 'NJ Automation — Building Management System' };
@@ -8,8 +10,13 @@ export const metadata: Metadata = { title: 'NJ Automation — Building Managemen
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></head>
-      <body><ThemeProvider>{children}</ThemeProvider></body>
+      {/* Apply the saved theme before first paint (no dark-to-light flash on load). */}
+      <head>
+        {/* Main-menu photo: fetched with the page so it is there on the first frame (no late pop-in). */}
+        <link rel="preload" as="image" href="/images/building-hero.jpg" fetchPriority="high" />
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('nj-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}" }} />
+      </head>
+      <body><ThemeProvider>{children}<DemoAlarmNotification /></ThemeProvider></body>
     </html>
   );
 }

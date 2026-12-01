@@ -25,7 +25,7 @@ export function TankCard({ tank }: { tank: TankState }) {
   );
 }
 const ScheduleLink = ({ enabled, onChange }: { enabled: boolean; onChange: (v: boolean) => void }) => (
-  <ActionButton icon="cal" href="/schedule/" trailing={<span style={{ fontSize: 16, color: 'var(--mut2)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 10 }}>{enabled ? 'Enabled' : 'Disabled'}<Toggle checked={enabled} onChange={onChange} label="Schedule enabled" /></span>}>Schedule</ActionButton>
+  <ActionButton icon="cal" href="/schedule/" className="sbtn-sched" trailing={<span style={{ fontSize: 16, color: 'var(--mut2)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 10 }}>{enabled ? 'Enabled' : 'Disabled'}<Toggle checked={enabled} onChange={onChange} label="Schedule enabled" /></span>}>Schedule</ActionButton>
 );
 export function PumpCard({ pump }: { pump: PumpState }) {
   const [cmd, setCmd] = useState(pump.commandOn); const [sch, setSch] = useState(pump.scheduleEnabled);

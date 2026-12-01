@@ -4,8 +4,8 @@ export function LiveRail({ groups }: { groups: RailGroup[] }) {
   return (
     <aside className="rail">
       <div>
-        <div style={{ fontSize: 26, fontWeight: 700 }}>Live status</div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 12, letterSpacing: '.12em', color: '#F7A94B', fontWeight: 600 }}>
+        <div style={{ fontSize: 28, fontWeight: 700 }}>Live status</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 13, letterSpacing: '.12em', color: '#F7A94B', fontWeight: 600 }}>
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#F28C28' }} />SAMPLE READINGS
         </div>
       </div>
@@ -15,7 +15,7 @@ export function LiveRail({ groups }: { groups: RailGroup[] }) {
           {g.rows.map(r => <div className="rr" key={r.label}><span>{r.label}</span><b>{r.value}</b></div>)}
         </div>
       ))}
-      <div style={{ marginTop: 'auto', fontSize: 12, color: 'var(--rail-note)' }}>Illustrative values · Not live</div>
+      <div style={{ marginTop: 'auto', fontSize: 13, color: 'var(--rail-note)' }}>Illustrative values · Not live</div>
     </aside>
   );
 }
