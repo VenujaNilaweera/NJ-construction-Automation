@@ -1,0 +1,16 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import type { ToneName } from './Screen';
+
+/** Main-menu tile. If `href` is omitted the module is shown but not yet linked (e.g. Lights & Shades). */
+export function MenuCard({ icon, tone, title, desc, href, badge }: { icon: IconName; tone: ToneName; title: string; desc: string; href?: string; badge?: ReactNode }) {
+  const body = (
+    <div className={`menu-card tone-${tone}`}>
+      <div className="menu-tile"><Icon name={icon} size={32} /></div>
+      <div style={{ flex: 1 }}><div className="menu-ttl">{title}</div><div className="menu-dsc">{desc}</div></div>
+      {badge}<Icon name="right" size={28} style={{ color: '#C3CEDF' }} />
+    </div>
+  );
+  return href ? <Link href={href} style={{ display: 'contents' }}>{body}</Link> : body;
+}

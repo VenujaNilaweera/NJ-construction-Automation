@@ -1,0 +1,38 @@
+'use client';
+import Link from 'next/link';
+import type { ReactNode, CSSProperties } from 'react';
+import { Icon, type IconName } from './Icon';
+
+export function Card({ title, right, children, className = '', style }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; style?: CSSProperties }) {
+  return (
+    <div className={`wcard ${className}`} style={style}>
+      {title !== undefined && <div className="wh"><span className="wt">{title}</span>{right}</div>}
+      {children}
+    </div>
+  );
+}
+export type Tone = 'good' | 'warn' | 'info' | 'bad';
+export const Chip = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`chip ${tone}`}><i />{children}</span>;
+
+export function Toggle({ checked, onChange, label }: { checked: boolean; onChange?: (v: boolean) => void; label: string }) {
+  return <button type="button" role="switch" aria-checked={checked} aria-label={label} className="tg" onClick={() => onChange?.(!checked)} />;
+}
+export function Segmented<T extends string>({ items, value, onChange }: { items: readonly T[]; value: T; onChange?: (v: T) => void }) {
+  return <div className="seg2" role="tablist">{items.map(i => <button key={i} role="tab" aria-selected={i === value} className={i === value ? 'sel' : ''} onClick={() => onChange?.(i)}>{i}</button>)}</div>;
+}
+export function RouteTabs({ items, active }: { items: { label: string; href: string; icon: IconName }[]; active: string }) {
+  return <div className="seg2">{items.map(t => <Link key={t.href} href={t.href} className={t.href === active ? 'sel' : ''}><Icon name={t.icon} size={18} />{t.label}</Link>)}</div>;
+}
+export function ActionButton({ icon, children, href, onClick, trailing }: { icon?: IconName; children: ReactNode; href?: string; onClick?: () => void; trailing?: ReactNode }) {
+  const inner = <><span>{icon && <Icon name={icon} size={18} />}{children}</span>{trailing}</>;
+  return href ? <Link className="sbtn" href={href}>{inner}</Link> : <button type="button" className="sbtn" onClick={onClick}>{inner}</button>;
+}
+export function ReportButton({ icon = 'file', children, href, onClick, style }: { icon?: IconName; children: ReactNode; href?: string; onClick?: () => void; style?: CSSProperties }) {
+  const inner = <><Icon name={icon} />{children}</>;
+  return href ? <Link className="report" href={href} style={style}>{inner}</Link> : <button type="button" className="report" style={style} onClick={onClick}>{inner}</button>;
+}
+export const IconButton = ({ icon, label, size, onClick }: { icon: IconName; label: string; size?: 'sm'; onClick?: () => void }) =>
+  <button type="button" className={`ib ${size ?? ''}`} aria-label={label} title={label} onClick={onClick}><Icon name={icon} size={size ? 18 : 20} /></button>;
+export const StatTile = ({ label, value, unit, sub }: { label: string; value: string | number; unit?: string; sub?: string }) =>
+  <div className="stt"><div className="kk">{label}</div><div className="sv">{value}{unit && <i>{unit}</i>}</div>{sub && <div className="as">{sub}</div>}</div>;
+export const KV = ({ label, children }: { label: string; children: ReactNode }) => <div className="line"><span>{label}</span>{children}</div>;
