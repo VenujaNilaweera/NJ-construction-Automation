@@ -1,5 +1,8 @@
 import { AppShell } from '@/components/shell/AppShell';
 import { MenuCard } from '@/components/shell/MenuCard';
+import { ConnectivityStrip } from '@/components/shell/ConnectivityStrip';
+import { connectivity } from '@/lib/mock';
+import { ActiveAlarmChip } from '@/components/alarms/AlarmsView';
 
 export default function MainMenu() {
   return (
@@ -17,17 +20,17 @@ export default function MainMenu() {
               <div className="menu-stack">
                 <MenuCard icon="zap" tone="energy" title="Energy" desc="Electrical meters and consumption" href="/energy/" />
                 <MenuCard icon="drop" tone="water" title="Water" desc="Tanks, pump, valve and meter" href="/water/" />
-                <MenuCard icon="bulb" tone="light" title="Lights & Shades" desc="Lighting and shade systems" />
+                <MenuCard icon="bulb" tone="light" title="Lights & Shades" desc="Lighting and shade systems" href="/lights/" />
               </div></section>
             <section className="menu-col"><div className="menu-lbl">EVENTS &amp; RECORDS</div>
               <div className="menu-stack">
-                <MenuCard icon="alarm" tone="alarm" title="Alarms" desc="Active alarms and alarm logs" href="/alarms/" badge={<span className="chip warn" style={{ marginRight: 4 }}>1 active</span>} />
+                <MenuCard icon="alarm" tone="alarm" title="Alarms" desc="Active alarms and alarm logs" href="/alarms/" badge={<ActiveAlarmChip />} />
                 <MenuCard icon="calcheck" tone="sched" title="Schedule" desc="Building maintenance calendar" href="/schedule/" />
                 <MenuCard icon="trend" tone="hist" title="History" desc="Historical data and trend graphs" href="/history/" />
               </div></section>
           </div>
         </div>
-        <div className="about"><span style={{ fontSize: 16, fontWeight: 600, color: '#1A2233' }}></span><div style={{ display: 'flex', alignItems: 'center', gap: 40 }}><span style={{ fontSize: 15, color: '#5A6573' }}>DIMO &nbsp;•&nbsp; On-premises building management &nbsp;•&nbsp; Design draft</span><img src="/branding/dimo-logo.png" alt="DIMO — The perfect partner" style={{ height: 64, width: 'auto', display: 'block' }} /></div></div>
+        <div className="about"><ConnectivityStrip data={connectivity} /><div style={{ display: 'flex', alignItems: 'center', gap: 40 }}><span style={{ fontSize: 15, color: '#b0b0b0' }}>DIMO &nbsp;•&nbsp; On-premises building management &nbsp;•&nbsp;</span><img src="/branding/dimo-logo.png" alt="DIMO — The perfect partner" style={{ height: 64, width: 'auto', display: 'block' }} /></div></div>
       </main>
     </AppShell>
   );

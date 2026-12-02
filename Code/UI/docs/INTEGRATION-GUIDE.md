@@ -20,6 +20,7 @@ GET  /api/energy/periods                -> PeriodSummary[]
 GET  /api/water/state                   -> WaterSnapshot
 POST /api/water/pump   {on:boolean}     POST /api/water/valve {open:boolean}
 GET  /api/alarms        GET /api/alarms/log        PUT /api/alarms/temperature {highC,lowC}
+GET  /api/lights        POST /api/lights/{id} {on,level}   (shades: later, once requirements are confirmed)
 GET  /api/maintenance?from&to           POST /api/maintenance    PATCH /api/maintenance/{id}
 GET  /api/history?source&metric&from&to&interval
 WS   /ws/live                           -> rail values, meter/tank/pump/valve states, alarm events

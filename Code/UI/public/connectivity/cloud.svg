@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="64" viewBox="0 0 80 64" role="img" aria-labelledby="cloud-title">
+  <title id="cloud-title">Cloud</title>
+  <path d="M18 51a13 13 0 0 1-1.2-25.9 21 21 0 0 1 39.5-5.4A16 16 0 1 1 62 51Z"
+        fill="#FFFFFF" stroke="#DCE7F1" stroke-width="2" stroke-linejoin="round"/>
+</svg>

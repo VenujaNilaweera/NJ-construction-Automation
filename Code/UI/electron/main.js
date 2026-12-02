@@ -34,8 +34,9 @@ function createWindow() {
     minHeight: 540,
     frame: false, // the UI draws its own title bar (TitleBar.tsx)
     show: false,
+    icon: process.platform === 'win32' ? path.join(__dirname, 'dimo-bms.ico') : undefined,
     backgroundColor: '#0E1521', // matches --bg (dark) so there is no white flash on start
-    title: 'NJ Automation — Building Management System',
+    title: 'NJ Consultants — Building Management System',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -65,6 +66,11 @@ ipcMain.on('window:toggle-maximize', (e) => {
   if (w) (w.isMaximized() ? w.unmaximize() : w.maximize());
 });
 ipcMain.on('window:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close());
+
+if (process.platform === 'win32') app.setAppUserModelId('com.dimo.njautomation.bms');
+
+// The alarm chime must play without a prior click.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 app.whenReady().then(() => {
   if (!DEV) {

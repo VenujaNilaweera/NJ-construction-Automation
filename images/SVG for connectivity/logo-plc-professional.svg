@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="266" viewBox="0 0 330 266" role="img" aria-labelledby="title">
+  <title id="title">Siemens LOGO! PLC</title>
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#DAE4EC"/><stop offset="1" stop-color="#91A6B7"/></linearGradient>
+    <linearGradient id="lcd" x2="0" y2="1"><stop stop-color="#D6EBF4"/><stop offset="1" stop-color="#B4D5E4"/></linearGradient>
+  </defs>
+  <g stroke="#172735" stroke-linejoin="round">
+    <path d="M55 23h230l22 16v193l-22 15H55z" fill="#41576A" stroke-width="5"/>
+    <rect x="38" y="23" width="247" height="224" rx="8" fill="url(#metal)" stroke-width="5"/>
+    <path d="M50 31h222" stroke="#F0F5F8" stroke-width="2" stroke-linecap="round"/>
+    <rect x="54" y="39" width="217" height="23" rx="4" fill="#566E80" stroke-width="2"/>
+    <g fill="#233746" stroke-width="1.5">
+    <circle cx="68" cy="50" r="5.5"/><path d="m65 53 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="95" cy="50" r="5.5"/><path d="m92 53 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="122" cy="50" r="5.5"/><path d="m119 53 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="149" cy="50" r="5.5"/><path d="m146 53 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="176" cy="50" r="5.5"/><path d="m173 53 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="203" cy="50" r="5.5"/><path d="m200 53 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="230" cy="50" r="5.5"/><path d="m227 53 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="257" cy="50" r="5.5"/><path d="m254 53 6-6" stroke="#657E90" stroke-width="1.5"/>
+    </g>
+    <rect x="26" y="68" width="259" height="145" rx="8" fill="#AABBC9" stroke-width="4"/>
+    <path d="M166 68H34a8 8 0 0 0-8 8v129a8 8 0 0 0 8 8h132Z" fill="#1D3042" stroke-width="4"/>
+    <rect x="42" y="80" width="57" height="14" rx="2" fill="#49C3C9" stroke="none"/>
+    <g font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="700" stroke="none">
+      <text x="70.5" y="90" text-anchor="middle" fill="#172735" font-size="8">SIEMENS</text>
+      <text x="149" y="91" text-anchor="end" fill="#E4EEF7" font-size="11">LOGO!</text>
+    </g>
+    <rect x="41" y="102" width="110" height="75" rx="4" fill="url(#lcd)" stroke-width="3"/>
+    <g font-family="Consolas, monospace" fill="#172735" stroke="none">
+      <text x="50" y="123" font-size="11" font-weight="700">PLC STATUS</text>
+      <text x="50" y="162" font-size="9">I/O MONITOR</text>
+    </g>
+    <path d="M50 131h91m-91 12h19m5 0h13m5 0h20m5 0h24" fill="none" stroke="#578098" stroke-width="2" stroke-linecap="round"/>
+    <rect x="42" y="190" width="10" height="6" rx="2" fill="#88A6BE" stroke="none"/>
+    <text x="58" y="196" fill="#CDDCE8" stroke="none" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="8" font-weight="700">LAN</text>
+    <rect x="178" y="80" width="93" height="19" rx="3" fill="#657E90" stroke-width="2"/>
+    <text x="224.5" y="93" text-anchor="middle" fill="#F1F5F8" stroke="none" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="9" font-weight="700">12/24RCE</text>
+    <g fill="#E1EAF1" stroke-width="2">
+      <rect x="212" y="105" width="25" height="21" rx="4"/>
+      <rect x="182" y="129" width="25" height="21" rx="4"/>
+      <rect x="242" y="129" width="25" height="21" rx="4"/>
+      <rect x="212" y="153" width="25" height="21" rx="4"/>
+      <rect x="182" y="181" width="32" height="21" rx="4"/>
+      <rect x="235" y="181" width="32" height="21" rx="4" fill="#A6CE39"/>
+    </g>
+    <path d="m220 117 4-4 4 4m-32 18-4 4 4 4m57-8 4 4-4 4m-33 19 4 4 4-4" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+    <g fill="#172735" stroke="none" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="8" font-weight="700">
+      <text x="198" y="195">ESC</text><text x="251" y="195">OK</text>
+    </g>
+    <rect x="54" y="219" width="217" height="20" rx="4" fill="#566E80" stroke-width="2"/>
+    <g fill="#D2DDE6" stroke-width="1.5">
+    <circle cx="68" cy="229" r="5.5"/><path d="m65 232 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="95" cy="229" r="5.5"/><path d="m92 232 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="122" cy="229" r="5.5"/><path d="m119 232 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="149" cy="229" r="5.5"/><path d="m146 232 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="176" cy="229" r="5.5"/><path d="m173 232 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="203" cy="229" r="5.5"/><path d="m200 232 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="230" cy="229" r="5.5"/><path d="m227 232 6-6" stroke="#657E90" stroke-width="1.5"/>
+    <circle cx="257" cy="229" r="5.5"/><path d="m254 232 6-6" stroke="#657E90" stroke-width="1.5"/>
+    </g>
+    <path d="M296 65v136" stroke="#7490A4" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

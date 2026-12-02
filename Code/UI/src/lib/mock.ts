@@ -1,5 +1,5 @@
 // Sample data only (matches the design boards). Replace with API/WebSocket hooks in Claude Code.
-import type { AlarmItem, AlarmLogEntry, HistorySource, MaintenanceEvent, MeterReading, PeriodSummary, RailGroup, TemperatureAlarm, WaterSnapshot } from './types';
+import type { AlarmItem, AlarmLogEntry, MaintenanceEvent, MeterReading, PeriodSummary, RailGroup, TemperatureAlarm, WaterSnapshot, LightItem, ShadeItem, LightAutomation, Connectivity } from './types';
 
 export const rail: RailGroup[] = [
   { title: 'ELECTRICITY', rows: [['CEB today','80.4 kWh'],['Voltage','230.3 V'],['Current','23.0 A'],['Power','10.0 kW'],['Generator','0.0 kWh'],['AC','23.8 kWh'],['Solar','0.0 kWh'],['Car charger','0.0 kWh']].map(([label,value])=>({label,value})) },
@@ -24,7 +24,7 @@ export const periods: PeriodSummary[] = [
 
 export const water: WaterSnapshot = {
   tank: { levelM: 1.0, capacityM: 1.2, label: 'High level' }, sump: { label: 'High level', ok: true },
-  pump: { running: false, tripAlarm: false, commandOn: false, scheduleEnabled: true },
+  pump: { running: false, tripAlarm: true, commandOn: false, scheduleEnabled: true },
   valve: { open: false, commandOpen: false, scheduleEnabled: true },
   meter: { cumulativeL: '465,800.0', monthL: '4,000.0', todayL: '600.0', yesterdayL: '100.0' },
 };
@@ -32,11 +32,12 @@ export const water: WaterSnapshot = {
 export const alarms: AlarmItem[] = [
   { id:'sump', kind:'sump', name:'Water Sump Low Level Alarm', source:'Water sump · low level', active:false },
   { id:'tank', kind:'tank', name:'Overhead Tank Low Level Alarm', source:'Overhead tank · low level', active:false },
-  { id:'pump', kind:'pump', name:'Water Pump Trip Alarm', source:'Water pump · motor trip', active:false },
+  { id:'pump', kind:'pump', name:'Water Pump Trip Alarm', source:'Water pump · motor trip', active:true },
   { id:'solar', kind:'solar', name:'Solar Failure Alarm', source:'Solar inverter · failure', active:false },
   { id:'temp', kind:'temp', name:'Server Room Temperature Alarm', source:'Server room · temperature', active:true },
 ];
 export const alarmLog: AlarmLogEntry[] = [
+  { id:'0', name:'Water Pump Trip', state:'Alarm', when:'Today · 11:20' },
   { id:'1', name:'Server Room Temperature', state:'Alarm', when:'Today · 10:42' },
   { id:'2', name:'Overhead Tank Low Level', state:'Normal', when:'Today · 07:15' },
   { id:'3', name:'Water Pump Trip', state:'Normal', when:'Yesterday · 18:05' },
@@ -61,22 +62,44 @@ export const maintenance: MaintenanceEvent[] = [
   { id:'m12', equipment:'filter', title:'Filter Maintenance', date:'2026-12-29', start:'15:00' },
 ];
 
-export const historySources: HistorySource[] = [
-  { id:'sump', group:'WATER', icon:'tank', name:'Water Sump', latest:'High level' },
-  { id:'tank', group:'WATER', icon:'tank', name:'Overhead Tank', latest:'1.0 m' },
-  { id:'wmeter', group:'WATER', icon:'gauge', name:'Water Meter', latest:'500 L' },
-  { id:'pump', group:'WATER', icon:'pump', name:'Water Pump', latest:'Off' },
-  { id:'valve', group:'WATER', icon:'valve', name:'Garden Water Valve', latest:'Closed' },
-  { id:'server', group:'ROOM', icon:'server', name:'Server Room', latest:'26.0 °C' },
-  { id:'ceb', group:'ENERGY', icon:'zap', name:'CEB', latest:'80.4 kWh' },
-  { id:'solar', group:'ENERGY', icon:'sun', name:'Solar', latest:'0.0 kWh' },
-  { id:'gen', group:'ENERGY', icon:'plug', name:'Generator', latest:'0.0 kWh' },
-  { id:'car', group:'ENERGY', icon:'car', name:'Car Charger', latest:'0.0 kWh' },
-  { id:'acs', group:'ENERGY', icon:'wind', name:'AC', latest:'23.8 kWh' },
-  { id:'total', group:'ENERGY', icon:'bars', name:'Total Daily Consumption', latest:'80.4 kWh' },
-];
 /** Hourly kWh (00:00 → now). The last value is the current, partial hour. */
 export const hourlyCeb = [2.5,2.2,2.1,2.0,2.2,2.7,4.2,6.1,7.6,8.1,7.7,7.5];
 export const hourlyAc = [0.5,0.4,0.4,0.4,0.4,0.6,1.0,2.4,3.4,3.9,3.7,3.4];
 export const weekTotals = [158.2,164.7,161.3,118.6,109.4,168.3,80.4];
 export const weekLabels = ['Wed','Thu','Fri','Sat','Sun','Mon','Tue'];
+
+export const indoorLights: LightItem[] = [
+  { id:'in-living', name:'Living room', on:true, level:100 }, { id:'in-dining', name:'Dining', on:true, level:80 },
+  { id:'in-kitchen', name:'Kitchen', on:true, level:100 }, { id:'in-hall', name:'Hallway', on:true, level:60 },
+  { id:'in-bed1', name:'Bedroom 1', on:false, level:100 }, { id:'in-bed2', name:'Bedroom 2', on:false, level:100 },
+  { id:'in-bath', name:'Bathroom', on:true, level:100 }, { id:'in-stairs', name:'Staircase', on:false, level:100 },
+];
+export const outdoorLights: LightItem[] = [
+  { id:'out-porch', name:'Porch light', on:true, level:100 }, { id:'out-garden', name:'Garden lights', on:false, level:100 },
+  { id:'out-gate', name:'Gate light', on:true, level:100 }, { id:'out-drive', name:'Driveway', on:false, level:100 },
+  { id:'out-wall', name:'Boundary wall', on:false, level:100 }, { id:'out-car', name:'Car porch', on:true, level:100 },
+];
+export const shades: ShadeItem[] = [
+  { id:'sh-living', name:'Living room', position:100 }, { id:'sh-dining', name:'Dining', position:60 },
+  { id:'sh-bed1', name:'Bedroom 1', position:0 }, { id:'sh-bed2', name:'Bedroom 2', position:0 }, { id:'sh-balcony', name:'Balcony door', position:100 },
+];
+export const outdoorAutomation: LightAutomation = { duskToDawn: true, onAt: '18:30', offAt: '05:30' };
+
+/** Lighting entities shown on the Lights & Shades page (individual lamps will be added later). */
+export const lightGroups: LightItem[] = [
+  { id: 'indoor', name: 'Indoor lighting', on: true, level: 100 },
+  { id: 'outdoor', name: 'Outdoor lighting', on: false, level: 100 },
+];
+
+/** Connectivity strip on the landing page: HMI PC → Cloud → PLC (sample: PLC offline, to show the red state). */
+export const connectivity: Connectivity = {
+  nodes: [
+    { id: 'pc', kind: 'pc', name: 'This PC', detail: 'HMI running', status: 'online' },
+    { id: 'cloud', kind: 'cloud', name: 'Cloud', detail: 'Cloud reachable', status: 'online' },
+    { id: 'plc', kind: 'plc', name: 'LOGO! PLC', detail: 'Comms lost', status: 'offline' },
+  ],
+  links: [
+    { from: 'pc', to: 'cloud', status: 'online', latencyMs: 24 },
+    { from: 'cloud', to: 'plc', status: 'offline', latencyMs: null },
+  ],
+};

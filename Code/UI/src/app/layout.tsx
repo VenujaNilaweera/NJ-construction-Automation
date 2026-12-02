@@ -5,7 +5,7 @@ import { DemoAlarmNotification } from '@/components/alarms/AlarmNotification';
 import '@fontsource-variable/inter';
 import './globals.css';
 
-export const metadata: Metadata = { title: 'NJ Automation — Building Management System' };
+export const metadata: Metadata = { title: 'NJ Consultants — Building Management System' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

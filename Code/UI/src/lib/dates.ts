@@ -9,3 +9,12 @@ export function monthGrid(year: number, month0: number): Date[] {
   return Array.from({ length: weeks * 7 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
 }
 export const monthTitle = (y: number, m0: number) => new Date(y, m0, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+/** The Monday-first week (7 days) that contains `d`. */
+export function weekDays(d: Date): Date[] {
+  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+}
+export const weekTitle = (days: Date[]) => {
+  const f = (x: Date, y: boolean) => x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(y ? { year: 'numeric' } : {}) });
+  return `${f(days[0], false)} – ${f(days[6], true)}`;
+};

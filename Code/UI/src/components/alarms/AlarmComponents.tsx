@@ -5,9 +5,11 @@ import { ActionButton, Card, Chip } from '@/components/ui/primitives';
 import { Icon } from '@/components/ui/Icon';
 
 const iconFile: Record<AlarmKind, string> = { sump: 'water-sump-low-level', tank: 'overhead-tank-low-level', pump: 'water-pump-trip', solar: 'solar-failure', temp: 'server-temperature' };
-const A = ({ file, size }: { file: string; size: number }) => <img src={`/alarms/${file}.svg`} alt="" width={size} height={size} style={{ display: 'block', objectFit: 'contain' }} />;
+const A = ({ file, size, className }: { file: string; size: number; className?: string }) => <img className={className} src={`/alarms/${file}.svg`} alt="" width={size} height={size} style={{ display: 'block', objectFit: 'contain' }} />;
 
-export function AlarmList({ items }: { items: AlarmItem[] }) {
+const clearHint: Partial<Record<AlarmKind, string>> = { pump: 'Clears by itself when the motor contactor reports healthy.', solar: 'Clears by itself when the inverter voltage returns.', temp: 'Clears by itself when the temperature is back to normal.', sump: 'Clears by itself when the level is back to normal.', tank: 'Clears by itself when the level is back to normal.' };
+/** Alarm status list. Every alarm clears by itself when the equipment feed says it is back to normal. */
+export function AlarmList({ items, onSimulate }: { items: AlarmItem[]; onSimulate?: (id: string, active: boolean) => void }) {
   const active = items.filter(i => i.active).length;
   return (
     <Card title="ALARM STATUS" right={<span style={{ display: 'flex', gap: 8 }}><Chip tone="bad">{active} active</Chip><Chip tone="info">{items.length - active} normal</Chip></span>}>
@@ -15,12 +17,23 @@ export function AlarmList({ items }: { items: AlarmItem[] }) {
         {items.map(i => (
           <div key={i.id} id={`alarm-${i.id}`} className={`arow ${i.active ? 'abad' : ''}`}>
             <div className="atile"><A file={iconFile[i.kind]} size={100} /></div>
-            <div style={{ flex: 1, minWidth: 0 }}><div className="an">{i.name}</div><div className="as">{i.source}</div></div>
-            <A file={i.active ? 'status-alarm' : 'status-normal'} size={52} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="an">{i.name}</div><div className="as">{i.source}</div>
+              {i.active && <div className="as alarm-hint">{clearHint[i.kind] ?? 'Clears by itself when it is back to normal.'}</div>}
+            </div>
+            <A file={i.active ? 'status-alarm' : 'status-normal'} size={52} className={i.active ? 'alarm-pulse' : undefined} />
             <Chip fixed tone={i.active ? 'bad' : 'info'}>{i.active ? 'Alarm' : 'Normal'}</Chip>
           </div>
         ))}
       </div>
+      {onSimulate && (
+        <div className="alarm-sim">
+          <span className="chip warn"><i />Test · simulate the PLC feed</span>
+          {items.filter(i => ['pump', 'solar', 'temp'].includes(i.id)).map(i => (
+            <button key={i.id} type="button" className="lx-btn" onClick={() => onSimulate(i.id, !i.active)}>{i.id === 'pump' ? (i.active ? 'PLC: motor running again' : 'PLC: motor tripped') : i.id === 'solar' ? (i.active ? 'PLC: inverter OK again' : 'PLC: inverter failed') : (i.active ? 'PLC: temperature normal' : 'PLC: temperature high')}</button>
+          ))}
+        </div>
+      )}
     </Card>
   );
 }

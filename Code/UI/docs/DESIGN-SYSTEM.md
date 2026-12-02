@@ -42,7 +42,22 @@ Shared settings live in `src/lib/motion.ts`. Keep motion short and calm (operato
 |---|---|---|
 | Theme switch | `ThemeProvider` | New theme grows as a circle from the theme button (`document.startViewTransition` + `clip-path`). CSS transitions are frozen during the switch (`.theme-switching`). |
 | Screen entrance | `PageEntrance` (in `AppShell`) → `playEntrance` | Staggered fade-up of headers and cards, ~0.4 s. The main-menu photo only fades in (0.9 s, opacity only, never moves). |
+| Lighting press / toggle | `LightComponents.tsx` → `playBulbPop`, `.lx-*` in `globals.css` | Springy press: controls shrink on press and overshoot on release (CSS `scale`); the bulb pops with a spring (Motion) when switched. Toggle knob bounces too. |
 | Dialog open | `MaintenanceDialog` → `playDialogOpen` | Backdrop fade + panel scale-up. |
 | Hover | `globals.css` | Cards/buttons lift with the `translate` property (never `transform`, which the entrance animation writes). |
 
 Rules: large background images are preloaded and only fade in, never move; every animation is skipped when the OS asks for reduced motion; never animate equipment state from a command (feedback only).
+
+## Connectivity strip (landing page)
+
+`ConnectivityStrip` (top right of the main menu) is compact and icon-only: **This PC → AWS → PLC**, from `Connectivity` in `lib/types.ts`. Each node is its own artwork with a glowing status border (no white card). `aws-cloud.svg` is a placeholder: replace it with the official AWS artwork.
+Node border = status (green `--net-ok` connected, red `--net-bad` not connected). A corner badge repeats it as a shape (tick / cross) so status is not colour-only; the path is solid when online and dashed when offline. The round-trip time sits in a pill on the *path*
+(`4 ms`, or `No reply`), not on the devices. Names are in the tooltip and `aria-label` only. Motion (pulse, flowing light) stops under `prefers-reduced-motion`. Artwork: `public/connectivity/` (`this-pc.svg`, `logo-plc.svg`).
+Data is sample data in `lib/mock.ts`; the backend heartbeat should fill `status` and `latencyMs`.
+
+## History
+
+- **Device trends**: the metric tabs depend on the device (`HistorySource.metrics` in `lib/types.ts`): electricity meters offer *Electricity used / Power now / Voltage / Current*, the water meter *Water used / Flow*, the pump *Time running / Starts*, the tank, sump and server room one reading each. Amounts are bars; readings are lines (alarm limit drawn as a dashed line).
+- **Range**: Today / Week / Month (the last 7 / 30 days, with the exact dates written under the title). For an *amount*, Week and Month show a **"Compare with last week / month"** tick box: paired bars, this period in solid blue, the previous one in faded grey-blue (no red or green: more use is not simply bad). The tooltip names both dates and the % change. The last bar of the current period is faded and tagged "so far"; comparisons use full days only.
+- **Electricity use**: Day / Week / Month; used by load (building, AC, car charger), who is using it, a running total against the previous period, and the report. Building = everything except AC and the car charger.
+- Wording is plain on purpose ("Busiest hour", "Compared with yesterday", "kWh is the amount of electricity used"). Sample data lives in `lib/mockHistory.ts`; `null` means no data and is never drawn as zero.

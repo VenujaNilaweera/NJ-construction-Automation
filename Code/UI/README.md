@@ -49,6 +49,7 @@ The window is frameless; the title bar's minimise / maximise / close buttons go 
 | `/energy/` | Electrical meters + consumption summaries |
 | `/water/` | Tank, pump, valve, sump, water meter |
 | `/alarms/` | Alarm list, server-room setpoints, alarm log |
+| `/lights/` | Lights & Shades: one Lights card with two entities (indoor lighting, outdoor lighting); shades kept as an empty placeholder |
 | `/schedule/` | Maintenance calendar + create dialog |
 | `/history/` | Trends: source list + chart |
 | `/history/daily/` | Daily consumption: KPIs, charts, report |
@@ -61,7 +62,7 @@ src/
   components/
     shell/             AppShell, TitleBar, LiveRail, Screen (standard header), MenuCard, ThemeProvider
     ui/                reusable primitives: Card, Chip, Toggle, Segmented, RouteTabs, buttons, StatTile, Icon
-    energy/ water/ alarms/ schedule/ history/    feature components (one folder per module)
+    energy/ water/ alarms/ lights/ schedule/ history/    feature components (one folder per module)
     charts/            EChart wrapper + chart option builders
   lib/                 types.ts (domain model), mock.ts (sample data), dates.ts, desktop.d.ts (Electron bridge types)
 electron/              main.js (window, app:// protocol, window-control IPC), preload.js (njDesktop bridge)

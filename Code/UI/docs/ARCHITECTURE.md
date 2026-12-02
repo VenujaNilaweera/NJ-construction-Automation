@@ -66,3 +66,8 @@ history source selection and range/metric tabs; report format selector. None of 
 - Equipment timers (weekly on/off schedules for the pump and valve) were removed from the schedule screen; the
   Schedule links on the Water screen currently open the maintenance calendar.
 - No automated tests yet (see integration guide for the suggested first ones).
+
+## Lights & Shades (added)
+- `components/lights/`: `LightTile` (+ `LightGroupCard`, kept for when individual lamps are added) and `LightsView`. Route: `app/lights/page.tsx`. One Lights card holds two entities, indoor lighting and outdoor lighting; the shades card is an empty placeholder.
+- Sample data: `lightGroups` in `lib/mock.ts`; type `LightItem` in `lib/types.ts`.
+- CSS prefix `lx-`; colours come from theme variables.

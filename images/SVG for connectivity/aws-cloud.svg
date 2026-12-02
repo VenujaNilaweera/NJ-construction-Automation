@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="266" viewBox="0 0 330 266" role="img" aria-labelledby="title">
+  <title id="title">AWS Cloud</title>
+  <path d="M77 210a46 46 0 0 1-4-92 76 76 0 0 1 144-24 58 58 0 1 1 25 116Z"
+        fill="#E9F1F7" stroke="#FF9900" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M42 164a36 36 0 0 1 38-37 68 68 0 0 1 128-28"
+        fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <text x="166" y="148" fill="#172735" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif"
+        font-size="55" font-weight="650" letter-spacing="-2">aws</text>
+  <path d="M119 162c28 18 63 20 92 1m-14-2c8-3 15-3 19-1-1 7-4 12-8 16"
+        fill="none" stroke="#D87300" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

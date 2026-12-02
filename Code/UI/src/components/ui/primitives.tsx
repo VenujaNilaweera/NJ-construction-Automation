@@ -15,8 +15,18 @@ export type Tone = 'good' | 'warn' | 'info' | 'bad';
 /** `fixed`: equal-width status chip (Alarm / Normal …) so chips and the icons beside them line up in lists. */
 export const Chip = ({ tone, children, fixed }: { tone: Tone; children: ReactNode; fixed?: boolean }) => <span className={`chip ${tone}${fixed ? ' chip-fixed' : ''}`}><i />{children}</span>;
 
-export function Toggle({ checked, onChange, label }: { checked: boolean; onChange?: (v: boolean) => void; label: string }) {
-  return <button type="button" role="switch" aria-checked={checked} aria-label={label} className="tg" onClick={() => onChange?.(!checked)} />;
+/** `pending`: a command is in flight. The switch shows the commanded position in amber and ignores clicks until feedback arrives. */
+/** `disabled`: the switch cannot be used right now (e.g. interlocked by a trip). */
+export function Toggle({ checked, onChange, label, pending, disabled }: { checked: boolean; onChange?: (v: boolean) => void; label: string; pending?: boolean; disabled?: boolean }) {
+  return <button type="button" role="switch" aria-checked={checked} aria-busy={pending} data-pending={pending || undefined} disabled={pending || disabled} aria-label={label} className="tg" onClick={() => onChange?.(!checked)} />;
+}
+/** A labelled tick box ("Compare with last week"). */
+export function Check({ checked, onChange, label }: { checked: boolean; onChange?: (v: boolean) => void; label: string }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={checked} className="cbx" onClick={() => onChange?.(!checked)}>
+      <span className="cbx-box"><Icon name="check" size={16} strokeWidth={3} /></span>{label}
+    </button>
+  );
 }
 export function Segmented<T extends string>({ items, value, onChange }: { items: readonly T[]; value: T; onChange?: (v: T) => void }) {
   return <div className="seg2" role="tablist">{items.map(i => <button key={i} role="tab" aria-selected={i === value} className={i === value ? 'sel' : ''} onClick={() => onChange?.(i)}>{i}</button>)}</div>;

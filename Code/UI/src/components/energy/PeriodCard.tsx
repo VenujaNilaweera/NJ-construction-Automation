@@ -1,5 +1,5 @@
 import type { PeriodSummary } from '@/lib/types';
-import { kindColor } from './MeterCard';
+import { kindColor } from './kindColor';
 /** Consumption summary for one period (Today / Yesterday / This month) with share-of-supply bars. */
 export function PeriodCard({ p }: { p: PeriodSummary }) {
   return (

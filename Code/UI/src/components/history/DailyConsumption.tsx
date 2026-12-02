@@ -1,47 +1,63 @@
 'use client';
 import { useState } from 'react';
-import { Card, IconButton, ReportButton, RouteTabs, Segmented, StatTile, ActionButton } from '@/components/ui/primitives';
+import { Card, ReportButton, RouteTabs, Segmented, StatTile } from '@/components/ui/primitives';
 import { Icon } from '@/components/ui/Icon';
 import { EChart } from '@/components/charts/EChart';
-import { cumulativeLine, hourlyByLoad, shareDonut, weekBars } from '@/components/charts/options';
-import { hourlyAc, hourlyCeb, weekLabels, weekTotals } from '@/lib/mock';
+import { loadChart, loadDonut, runningChart } from '@/components/charts/options';
+import { getElectricity } from '@/lib/mockHistory';
+import type { HistoryRange } from '@/lib/types';
 
-const Legend = ({ items }: { items: { c: string; n: string }[] }) => <span className="as" style={{ display: 'flex', gap: 16, margin: 0 }}>{items.map(i => <span key={i.n} style={{ display: 'flex', alignItems: 'center', gap: 7 }}><i className="sw" style={{ background: i.c }} />{i.n}</span>)}</span>;
-const yesterday = [3.1,2.8,2.6,2.5,2.7,3.4,5.2,7.6,9.4,10.1,9.6,9.4,9.2,8.8,8.4,9.0,9.6,10.4,9.2,7.6,5.8,4.6,3.8,3.4];
+const Legend = ({ items }: { items: { c: string; n: string; o?: number }[] }) => <span className="as" style={{ display: 'flex', gap: 16, margin: 0 }}>{items.map(i => <span key={i.n} style={{ display: 'flex', alignItems: 'center', gap: 7 }}><i className="sw" style={{ background: i.c, opacity: i.o }} />{i.n}</span>)}</span>;
+const RANGES = ['Day', 'Week', 'Month'] as const;
+const KEYS: Record<(typeof RANGES)[number], HistoryRange> = { Day: 'today', Week: 'week', Month: 'month' };
 
+/** Electricity use: how much the building used, who used it, and the running total against the previous period. */
 export function DailyConsumption() {
-  const [range, setRange] = useState<'Day' | 'Week' | 'Month'>('Day'); const [fmt, setFmt] = useState<'PDF' | 'Excel' | 'CSV'>('PDF');
-  const total = hourlyCeb.reduce((a, b) => a + b, 0); const ac = hourlyAc.reduce((a, b) => a + b, 0); const building = total - ac;
-  const buildingHourly = hourlyCeb.map((v, i) => +(v - hourlyAc[i]).toFixed(2));
+  const [rangeLabel, setRangeLabel] = useState<(typeof RANGES)[number]>('Day'); const [fmt, setFmt] = useState<'PDF' | 'Excel' | 'CSV'>('PDF');
+  const range = KEYS[rangeLabel]; const e = getElectricity(range); const per = range === 'today' ? 'HOUR' : 'DAY';
+  const nowAt = range === 'today' ? e.building.reduce<number>((r, v, i) => (v === null ? r : i), -1) : null;
+  const loads = [{ n: 'Building', v: e.buildingKwh, c: 'var(--c-lift)' }, { n: 'AC', v: e.acKwh, c: 'var(--c-gen)' }, { n: 'Car charger', v: e.carKwh, c: 'var(--c-ac)' }];
+  const prevLabel = range === 'today' ? 'Yesterday' : e.previousName;
   return (
     <>
       <div className="tabrow" style={{ marginBottom: 16 }}>
-        <RouteTabs active="/history/daily/" items={[{ label: 'Trends', href: '/history/', icon: 'hist' }, { label: 'Daily consumption', href: '/history/daily/', icon: 'bars' }]} />
+        <RouteTabs active="/history/daily/" items={[{ label: 'Device trends', href: '/history/', icon: 'hist' }, { label: 'Electricity use', href: '/history/daily/', icon: 'bars' }]} />
         <span style={{ flex: 1 }} />
-        <IconButton icon="left" label="Previous day" /><span className="tdb" style={{ minWidth: 210, justifyContent: 'center' }}><Icon name="cal" size={18} />Tue, 1 Dec 2026</span><IconButton icon="right" label="Next day" />
-        <Segmented items={['Day', 'Week', 'Month'] as const} value={range} onChange={setRange} /><ActionButton icon="dl">Export CSV</ActionButton>
+        <span className="tdb" style={{ cursor: 'default' }}><Icon name="cal" size={18} />{range === 'today' ? 'Today · ' : range === 'week' ? 'Last 7 days · ' : 'Last 30 days · '}{e.periodText}</span>
+        <Segmented items={RANGES} value={rangeLabel} onChange={setRangeLabel} />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 20 }}>
-        <StatTile label="TOTAL SO FAR" value={total.toFixed(1)} unit="kWh" sub="00:00 – 11:53" /><StatTile label="PEAK HOUR" value={Math.max(...hourlyCeb).toFixed(1)} unit="kWh" sub="09:00 – 10:00" />
-        <StatTile label="VS YESTERDAY" value="+4.2" unit="%" sub="same time of day" /><StatTile label="LARGEST LOAD" value={(building / total * 100).toFixed(1)} unit="%" sub={`Building · ${building.toFixed(1)} kWh`} />
+        {e.stats.map(s => <StatTile key={s.label} label={s.label} value={s.value} unit={s.unit} sub={s.sub} />)}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gridTemplateRows: 'minmax(0,1.15fr) minmax(0,1fr)', gap: 20, flex: 1, minHeight: 0 }}>
-        <Card title="HOURLY CONSUMPTION BY LOAD" right={<Legend items={[{ c: 'var(--c-lift)', n: 'Building' }, { c: 'var(--c-gen)', n: 'AC' }]} />} style={{ gridColumn: 'span 2', padding: '18px 22px' }}><div style={{ flex: 1, minHeight: 0 }}><EChart label="Hourly consumption by load" build={hourlyByLoad(buildingHourly, hourlyAc)} /></div></Card>
-        <Card title="SHARE BY LOAD" style={{ padding: '18px 22px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gridTemplateRows: 'minmax(0,1.15fr) minmax(300px,1fr)', gap: 20, flex: 1, minHeight: 0 }}>
+        <Card title={`ELECTRICITY USED EACH ${per}`} right={<Legend items={loads.map(l => ({ c: l.c, n: l.n }))} />} style={{ gridColumn: 'span 2', padding: '18px 22px' }}>
+          <div style={{ flex: 1, minHeight: 0 }}><EChart label={`Electricity used each ${per.toLowerCase()}, by load`} depKey={range} build={loadChart(e, nowAt)} /></div>
+        </Card>
+        <Card title="WHO IS USING THE ELECTRICITY" style={{ padding: '18px 22px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: 1, minHeight: 0 }}>
-            <div style={{ width: 200, height: 200, flex: 'none' }}><EChart label="Share by load" build={shareDonut([{ name: 'Building', value: +building.toFixed(1) }, { name: 'AC', value: +ac.toFixed(1) }, { name: 'EV charger', value: 0 }], total.toFixed(1))} /></div>
+            <div style={{ width: 200, height: 200, flex: 'none' }}>
+              <EChart label="Share of electricity by load" depKey={range} build={loadDonut(loads.filter(l => l.v > 0).map(l => ({ name: l.n, value: +l.v.toFixed(1) })), e.total.toFixed(1), p => [p.lift, p.gen, p.car])} />
+            </div>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {[['Building', building, 'var(--c-lift)'], ['AC', ac, 'var(--c-gen)'], ['EV charger', 0, '#7FBF2A']].map(([n, v, c]) => <div className="lgr" key={n as string}><i className="sw" style={{ background: c as string }} /><span className="lgn">{n}</span><b>{(v as number).toFixed(1)}</b><span className="as" style={{ width: 48, textAlign: 'right', margin: 0 }}>{((v as number) / total * 100).toFixed(1)}%</span></div>)}
+              {loads.map(l => (
+                <div className="lgr" key={l.n} style={l.v > 0 ? undefined : { opacity: 0.55 }}>
+                  <i className="sw" style={{ background: l.c }} /><span className="lgn">{l.n}</span>
+                  {l.v > 0 ? <><b>{l.v.toFixed(1)}</b><span className="as" style={{ width: 48, textAlign: 'right', margin: 0 }}>{((l.v / e.total) * 100).toFixed(1)}%</span></> : <span className="as" style={{ margin: 0 }}>not used</span>}
+                </div>
+              ))}
+              <div className="as" style={{ margin: 0, fontSize: 13 }}>Building = everything except AC and the car charger.</div>
             </div>
           </div>
         </Card>
-        <Card title="CUMULATIVE kWh" right={<Legend items={[{ c: 'var(--c-lift)', n: 'Today' }, { c: 'var(--mut)', n: 'Yesterday' }]} />} style={{ padding: '18px 22px' }}><div style={{ flex: 1, minHeight: 0 }}><EChart label="Cumulative consumption" build={cumulativeLine(hourlyCeb, yesterday)} /></div></Card>
-        <Card title="DAILY TOTALS · LAST 7 DAYS" style={{ padding: '18px 22px' }}><div style={{ flex: 1, minHeight: 0 }}><EChart label="Daily totals" build={weekBars(weekLabels, weekTotals)} /></div></Card>
+        <Card title="RUNNING TOTAL" right={<Legend items={[{ c: 'var(--c-lift)', n: e.currentName }, { c: 'var(--mut)', n: prevLabel, o: 0.6 }]} />} style={{ gridColumn: 'span 2', padding: '18px 22px' }}>
+          <div className="as" style={{ margin: '0 0 4px' }}>Electricity added up over the period, so you can see if today is running above or below the one before.</div>
+          <div style={{ flex: 1, minHeight: 0 }}><EChart label="Running total of electricity used" depKey={range} build={runningChart({ ...e, previousName: prevLabel })} /></div>
+        </Card>
         <Card title="REPORT" right={<span className="as" style={{ margin: 0 }}>Charts and tables included</span>} style={{ padding: '18px 22px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
-            <div className="kk">PERIOD</div><button className="tdb" style={{ width: '100%', justifyContent: 'flex-start' }}><Icon name="cal" size={18} />Today · Tue 1 Dec 2026</button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minHeight: 0 }}>
+            <div className="kk">PERIOD</div><div className="tdb" style={{ width: '100%', justifyContent: 'flex-start', cursor: 'default' }}><Icon name="cal" size={18} />{e.periodText}</div>
             <div className="kk">FORMAT</div><Segmented items={['PDF', 'Excel', 'CSV'] as const} value={fmt} onChange={setFmt} />
-            <ReportButton icon="dl" style={{ justifyContent: 'center', marginTop: 'auto', height: 48 }}>Generate report</ReportButton>
+            <ReportButton icon="dl" style={{ justifyContent: 'center', marginTop: 'auto', height: 44, flexShrink: 0 }}>Generate report</ReportButton>
           </div>
         </Card>
       </div>

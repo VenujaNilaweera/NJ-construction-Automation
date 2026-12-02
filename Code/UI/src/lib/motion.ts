@@ -13,7 +13,7 @@ const BACKDROP_TARGETS = '.hero-img';
 
 /** Elements that fade/slide in, in document order, when a screen opens. Backgrounds are handled separately. */
 const ENTRANCE_TARGETS = [
-  '.hero-eyebrow', '.hero-title', '.hero-sub', '.menu-lbl', '.menu-card', '.about',
+  '.conn-strip', '.hero-eyebrow', '.hero-title', '.hero-sub', '.menu-lbl', '.menu-card', '.about',
   '.back', '.sh', '.lbl', '.mc', '.pc', '.wcard',
 ].join(',');
 
@@ -30,6 +30,16 @@ export function playEntrance(root: ParentNode): () => void {
     ? animate(els, { opacity: [0, 1], y: [14, 0] }, { duration: 0.42, ease: EASE_OUT, delay: stagger(0.03) })
     : null;
   return () => { fade?.stop(); controls?.stop(); };
+}
+
+/** Smart-home style toggle feedback: the bulb pops with a springy overshoot (bigger and tilting when switching on). */
+export function playBulbPop(bulb: HTMLElement, turningOn: boolean) {
+  if (prefersReducedMotion()) return;
+  animate(
+    bulb,
+    turningOn ? { scale: [0.55, 1], rotate: [-14, 0] } : { scale: [1.15, 1], rotate: [0, 0] },
+    { type: 'spring', stiffness: 380, damping: turningOn ? 9 : 12 },
+  );
 }
 
 /** Dialog open: backdrop fades, panel scales up slightly. */
