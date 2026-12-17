@@ -22,7 +22,7 @@ function Node({ node }: { node: ConnNode }) {
 
 /** The path between two devices. The round-trip time sits on the path, not on the devices. */
 function Link({ link }: { link: ConnLink }) {
-  const label = link.status === 'online' && link.latencyMs !== null ? `${link.latencyMs} ms` : 'No reply';
+  const label = link.status === 'online' && link.label ? link.label : link.status === 'online' && link.latencyMs !== null ? `${link.latencyMs} ms` : 'No reply';
   return (
     <div className={`conn-link ${link.status}`} role="listitem" aria-label={`Link ${link.from} to ${link.to}: ${label}`}>
       <span className="conn-ms">{label}</span>

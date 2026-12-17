@@ -1,34 +1,37 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import type { LightItem } from '@/lib/types';
+import { useState } from 'react';
 import { Card } from '@/components/ui/primitives';
-import { SIMULATION } from '@/lib/config';
+import { ApiError, commands, paths } from '@/lib/api/client';
+import { setPolled, usePoll } from '@/lib/api/usePoll';
+import { BackendNotice } from '@/components/shell/BackendNotice';
+import { useMayControl } from '@/components/login/useRights';
+import { LastCommandNote } from '@/components/login/LastCommandNote';
 import { LightTile } from './LightComponents';
 
 /**
  * Lights & Shades screen body. One "Lights" card holds two entities (indoor lighting, outdoor lighting);
  * the shades card is an empty placeholder until requirements are confirmed.
- * INTEGRATION: replace the useState seed with API data and send the change from the handler.
+ * GET /api/lights; a click posts the command and `on` comes from the PLC output (confirmed state).
  */
-/** Simulated time for the equipment to confirm a command (test only). */
-const FEEDBACK_MS = 1800;
-
-export function LightsView({ groups }: { groups: LightItem[] }) {
-  const [items, setItems] = useState(groups);
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  // TEST SIMULATION: the command is recorded at once, the confirmed state follows after FEEDBACK_MS.
-  // INTEGRATION: send the command to the API here and drop the timer; `on` then arrives from equipment feedback.
+export function LightsView() {
+  const { data, error } = usePoll(paths.lights);
+  const may = useMayControl('lights');
+  const [cmdError, setCmdError] = useState<ApiError>();
   const toggle = (id: string) => {
-    const target = !items.find(l => l.id === id)!.on;
-    setItems(a => a.map(l => (l.id === id ? { ...l, commanded: target } : l)));
-    timers.current.push(window.setTimeout(() => setItems(a => a.map(l => (l.id === id ? { ...l, on: target } : l))), FEEDBACK_MS));
+    const current = data?.find(l => l.id === id);
+    if (!current) return;
+    setCmdError(undefined);
+    commands.light(id, !(current.commanded ?? current.on)).then(
+      item => setPolled(paths.lights, (data ?? []).map(l => (l.id === id ? item : l))),
+      (e: unknown) => setCmdError(e instanceof ApiError ? e : new ApiError(String(e), 0)),
+    );
   };
   return (
     <div className="lx-page" style={{ flexDirection: 'row', gap: 24 }}>
-      <Card title="LIGHTS" style={{ flex: 1 }} right={SIMULATION ? <span className="chip warn"><i />Test · feedback simulated</span> : undefined}>
+      <Card title="LIGHTS" style={{ flex: 1 }}>
+        <BackendNotice error={cmdError ?? error} />
         <div className="lx-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
-          {items.map(l => <LightTile key={l.id} light={l} onToggle={toggle} onLabel="On" />)}
+          {(data ?? []).map(l => <div key={l.id} className="light-cell"><LightTile light={may ? l : { ...l, readOnly: true }} onToggle={toggle} onLabel="On" /><LastCommandNote id={l.id === 'indoor' ? 'light_indoor' : 'light_outdoor'} /></div>)}
         </div>
       </Card>
       <Card title="SHADES" style={{ flex: 1 }}>

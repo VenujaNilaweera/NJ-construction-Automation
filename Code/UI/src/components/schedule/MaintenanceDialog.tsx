@@ -1,26 +1,26 @@
 'use client';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { playDialogOpen } from '@/lib/motion';
-import type { EquipmentId, MaintenanceEvent } from '@/lib/types';
+import { useMemo, useState } from 'react';
+import { usePopupMotion } from '@/lib/motion';
+import type { EquipmentId, MaintenanceDraft, MaintenanceEvent } from '@/lib/types';
 import { EQUIPMENT, iso, monthGrid, monthTitle, parse } from '@/lib/dates';
 import { IconButton, ReportButton } from '@/components/ui/primitives';
 import { Icon } from '@/components/ui/Icon';
 
-export interface MaintenanceDraft { date: string; equipment: EquipmentId; task: string; start: string; end: string; repeat: string; remind: string; notes: string }
 /** Create/edit dialog: mini calendar on the left, details on the right. Calls onSave with a plain draft object. */
-export function MaintenanceDialog({ events, initialDate, today, onClose, onSave }: { events: MaintenanceEvent[]; initialDate: string; today: string; onClose: () => void; onSave: (d: MaintenanceDraft) => void }) {
-  const [d, setD] = useState<MaintenanceDraft>({ date: initialDate, equipment: 'gen', task: 'Generator Maintenance', start: '09:00', end: '11:00', repeat: 'Every 1 month', remind: '1 day before', notes: '' });
+export function MaintenanceDialog({ events, initialDate, today, job, onClose, onSave, onDelete }: { events: MaintenanceEvent[]; initialDate: string; today: string; /** set when changing an existing job */ job?: MaintenanceEvent; onClose: () => void; onSave: (d: MaintenanceDraft) => void; onDelete?: () => void }) {
+  const [d, setD] = useState<MaintenanceDraft>(job
+    ? { date: job.date, equipment: job.equipment, task: job.title, start: job.start, end: job.end ?? '', repeat: job.repeat ?? 'Does not repeat', remind: job.remind || 'None', notes: job.notes ?? '' }
+    : { date: initialDate, equipment: 'gen', task: 'Generator Maintenance', start: '09:00', end: '11:00', repeat: 'Does not repeat', remind: '1 day before', notes: '' });
   const [cur, setCur] = useState(() => { const x = parse(initialDate); return { y: x.getFullYear(), m: x.getMonth() }; });
   const days = useMemo(() => monthGrid(cur.y, cur.m), [cur]);
   const dots = (k: string) => events.filter(e => e.date === k).slice(0, 3);
   const move = (n: number) => setCur(c => { const x = new Date(c.y, c.m + n, 1); return { y: x.getFullYear(), m: x.getMonth() }; });
   const set = <K extends keyof MaintenanceDraft>(k: K, v: MaintenanceDraft[K]) => setD(p => ({ ...p, [k]: v }));
   const others = events.filter(e => e.date === d.date).length;
-  const scrimRef = useRef<HTMLDivElement>(null); const dlgRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { if (scrimRef.current && dlgRef.current) playDialogOpen(scrimRef.current, dlgRef.current); }, []);
+  const back = usePopupMotion();
   return (
-    <div className="scrim" ref={scrimRef} onClick={onClose}>
-      <div className="dlg" ref={dlgRef} role="dialog" aria-modal aria-label="Schedule maintenance" onClick={e => e.stopPropagation()}>
+    <div className="scrim" ref={back} onClick={onClose}>
+      <div className="dlg" role="dialog" aria-modal aria-label="Schedule maintenance" onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '22px 28px', borderBottom: '1px solid var(--line)' }}>
           <div className="dti"><Icon name="wrench" size={24} /></div>
           <div><div className="an" style={{ fontSize: 22 }}>Schedule maintenance</div><div className="as">Pick a date, then set the time and repeat</div></div>
@@ -51,9 +51,10 @@ export function MaintenanceDialog({ events, initialDate, today, onClose, onSave 
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '18px 28px', borderTop: '1px solid var(--line)' }}>
-          <span className="as" style={{ flex: 1 }}>Repeat rule applies from the selected date</span>
+          <span className="as" style={{ flex: 1 }}>A repeating job gets its next date when you mark it done</span>
+          {job && onDelete && <button className="sbtn" style={{ margin: 0, width: 120, justifyContent: 'center', color: 'var(--bad)' }} onClick={onDelete}>Delete</button>}
           <button className="sbtn" style={{ margin: 0, width: 120, justifyContent: 'center' }} onClick={onClose}>Cancel</button>
-          <ReportButton icon="check" style={{ width: 200, justifyContent: 'center' }} onClick={() => onSave(d)}>Save maintenance</ReportButton>
+          <ReportButton icon="check" style={{ width: 200, justifyContent: 'center' }} onClick={() => d.task.trim() && d.start && onSave(d)}>{job ? 'Save changes' : 'Save maintenance'}</ReportButton>
         </div>
       </div>
     </div>

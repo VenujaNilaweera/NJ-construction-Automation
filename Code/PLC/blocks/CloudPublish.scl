@@ -1,0 +1,176 @@
+FUNCTION_BLOCK "CloudPublish"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+// Cloud link through LMQTT_Client. Call it in OB1 before LMQTT_Client.
+//   Publish    all values to one topic: at once on a change, otherwise every PublishInterval
+//   Subscribe  once per connection, so that AWS passes commands to the PLC (see CloudCommand)
+// Every message clears "desired", so an old command can never run later by surprise.
+//
+//   wc  water total (L)      pr  pump output       a_pump  pump trip
+//   tk  tank, sp  sump       vo  valve open        pc, vc  pump / valve command
+//   m   16 meter registers   li, lo  lights on     ci, co  indoor / outdoor light command
+   VAR_INPUT
+      PublishInterval : Time := T#5S;
+      MqttStatus : Word;
+      MqttDone : Bool;
+      MqttError : Bool;
+   END_VAR
+   VAR_OUTPUT
+      Publish : Bool;
+      Subscribe : Bool;
+   END_VAR
+   VAR
+      PublishTimer : TON_TIME;
+      AnswerTimeout : TON_TIME;
+      PublishDue : Bool;
+      Subscribed : Bool;
+      LastPumpRunning : Bool;
+      LastValveOpen : Bool;
+      LastIndoorLight : Bool;
+      LastOutdoorLight : Bool;
+      LastPumpTrip : Bool;
+      LastPumpCommand : Bool;
+      LastValveCommand : Bool;
+      LastIndoorCommand : Bool;
+      LastOutdoorCommand : Bool;
+      SentCount : UDInt;
+      FailCount : UDInt;
+      LastErrorStatus : Word;
+      Json : String;
+      NumberText : String[20];
+   END_VAR
+   VAR_TEMP
+      index : Int;
+      number : DInt;
+      length : UInt;
+      length2 : UInt;
+      statusNumber : UInt;
+   END_VAR
+
+BEGIN
+// 1. Connection lost (16#7000..7003 or an error): publish and subscribe again after reconnecting
+#statusNumber := WORD_TO_UINT(#MqttStatus);
+IF ((#statusNumber >= 28672) AND (#statusNumber <= 28675)) OR (#statusNumber >= 32768) THEN
+    #Subscribed := FALSE;
+    #PublishDue := TRUE;
+END_IF;
+
+// 2. Is it time to send? On any change, otherwise every PublishInterval
+//    (never write IN := NOT #PublishTimer.Q: reading .Q updates an S7-1200 timer)
+#PublishTimer(IN := TRUE, PT := #PublishInterval);
+IF #PublishTimer.Q
+    OR (%M0.2 XOR #LastPumpCommand)
+    OR (%M0.1 XOR #LastValveCommand)
+    OR (%M0.7 XOR #LastIndoorCommand)
+    OR (%M1.1 XOR #LastOutdoorCommand)
+    OR ("PumpOUT" XOR #LastPumpRunning)
+    OR ("ValveOUT" XOR #LastValveOpen)
+    OR ("IndoorlightOut" XOR #LastIndoorLight)
+    OR ("OutdoorLightOut" XOR #LastOutdoorLight)
+    OR ("PumpTripAlarm" XOR #LastPumpTrip)
+THEN
+    #PublishDue := TRUE;
+    #PublishTimer(IN := FALSE, PT := #PublishInterval);   // start the interval again
+END_IF;
+
+#AnswerTimeout(IN := #Publish OR #Subscribe, PT := T#20S);
+
+IF #Publish OR #Subscribe THEN
+    // 3. A job is running: wait for the answer
+    IF #MqttDone THEN
+        IF #Subscribe THEN
+            #Subscribed := TRUE;
+        ELSE
+            #SentCount := #SentCount + 1;
+        END_IF;
+        #Publish := FALSE;
+        #Subscribe := FALSE;
+    ELSIF #MqttError OR #AnswerTimeout.Q THEN
+        #Publish := FALSE;
+        #Subscribe := FALSE;
+        #FailCount := #FailCount + 1;
+        #LastErrorStatus := #MqttStatus;
+    END_IF;
+
+ELSIF (#MqttStatus = 16#7004) AND NOT #MqttDone THEN
+    // 4. Connected and free (16#7004)
+    IF #PublishDue THEN
+        #PublishDue := FALSE;
+        #LastPumpRunning := "PumpOUT";
+        #LastValveOpen := "ValveOUT";
+        #LastIndoorLight := "IndoorlightOut";
+        #LastOutdoorLight := "OutdoorLightOut";
+        #LastPumpTrip := "PumpTripAlarm";
+        #LastPumpCommand := %M0.2;
+        #LastValveCommand := %M0.1;
+        #LastIndoorCommand := %M0.7;
+        #LastOutdoorCommand := %M1.1;
+
+        // Part 1: water total, tank, sump and 16 meter values
+        #Json := '{"state":{"desired":null,"reported":{';
+        FOR #index := 0 TO 18 DO
+            CASE #index OF
+                0:
+                    #Json := CONCAT(IN1 := #Json, IN2 := '"wc":');
+                    #number := "WaterTotalL";
+                1:
+                    #Json := CONCAT(IN1 := #Json, IN2 := ',"tk":');
+                    #number := "Tankval";
+                2:
+                    #Json := CONCAT(IN1 := #Json, IN2 := ',"sp":');
+                    #number := "Slumpval";
+                3:
+                    #Json := CONCAT(IN1 := #Json, IN2 := ',"m":[');
+                    #number := "LOG_Data".Reg[0];
+                ELSE
+                    #Json := CONCAT(IN1 := #Json, IN2 := ',');
+                    #number := "LOG_Data".Reg[#index - 3];
+            END_CASE;
+
+            // Remove leading spaces and '+' (not allowed in JSON)
+            #NumberText := DINT_TO_STRING(#number);
+            WHILE (LEN(#NumberText) > 1) AND ((#NumberText[1] = ' ') OR (#NumberText[1] = '+')) DO
+                #NumberText := DELETE(IN := #NumberText, L := 1, P := 1);
+            END_WHILE;
+            #Json := CONCAT(IN1 := #Json, IN2 := #NumberText);
+        END_FOR;
+        Strg_TO_Chars(Strg := #Json,
+                      pChars := 0,
+                      Cnt => #length,
+                      Chars := "MqttData".PubMsg);
+
+        // Part 2: status and commands
+        #Json := '],"pr":';
+        #Json := CONCAT(IN1 := #Json, IN2 := SEL(G := #LastPumpRunning, IN0 := '0', IN1 := '1'));
+        #Json := CONCAT(IN1 := #Json, IN2 := ',"vo":');
+        #Json := CONCAT(IN1 := #Json, IN2 := SEL(G := #LastValveOpen, IN0 := '0', IN1 := '1'));
+        #Json := CONCAT(IN1 := #Json, IN2 := ',"li":');
+        #Json := CONCAT(IN1 := #Json, IN2 := SEL(G := #LastIndoorLight, IN0 := '0', IN1 := '1'));
+        #Json := CONCAT(IN1 := #Json, IN2 := ',"lo":');
+        #Json := CONCAT(IN1 := #Json, IN2 := SEL(G := #LastOutdoorLight, IN0 := '0', IN1 := '1'));
+        #Json := CONCAT(IN1 := #Json, IN2 := ',"a_pump":');
+        #Json := CONCAT(IN1 := #Json, IN2 := SEL(G := #LastPumpTrip, IN0 := '0', IN1 := '1'));
+        #Json := CONCAT(IN1 := #Json, IN2 := ',"pc":');
+        #Json := CONCAT(IN1 := #Json, IN2 := SEL(G := #LastPumpCommand, IN0 := '0', IN1 := '1'));
+        #Json := CONCAT(IN1 := #Json, IN2 := ',"vc":');
+        #Json := CONCAT(IN1 := #Json, IN2 := SEL(G := #LastValveCommand, IN0 := '0', IN1 := '1'));
+        #Json := CONCAT(IN1 := #Json, IN2 := ',"ci":');
+        #Json := CONCAT(IN1 := #Json, IN2 := SEL(G := #LastIndoorCommand, IN0 := '0', IN1 := '1'));
+        #Json := CONCAT(IN1 := #Json, IN2 := ',"co":');
+        #Json := CONCAT(IN1 := #Json, IN2 := SEL(G := #LastOutdoorCommand, IN0 := '0', IN1 := '1'));
+        #Json := CONCAT(IN1 := #Json, IN2 := '}}}');
+        Strg_TO_Chars(Strg := #Json,
+                      pChars := #length,
+                      Cnt => #length2,
+                      Chars := "MqttData".PubMsg);
+
+        "MqttData".PubLen := UINT_TO_INT(#length + #length2);
+        "MqttData".Topic := WSTRING#'$$aws/things/NJ-S7-1200/shadow/update';
+        #Publish := TRUE;
+
+    ELSIF NOT #Subscribed THEN
+        "MqttData".Topic := WSTRING#'$$aws/things/NJ-S7-1200/shadow/update/delta';
+        #Subscribe := TRUE;
+    END_IF;
+END_IF;
+END_FUNCTION_BLOCK

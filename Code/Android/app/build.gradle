@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing key (keystore/). Keep it: an update must be signed with the same key.
+def keyProps = new Properties()
+def keyFile = rootProject.file('keystore/keystore.properties')
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
+android {
+    namespace 'com.njconsultants.bms'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.njconsultants.bms'
+        minSdk 26
+        targetSdk 35
+        versionCode 31
+        versionName '4.8'
+    }
+
+    signingConfigs {
+        release {
+            storeFile rootProject.file(keyProps['storeFile'] ?: 'keystore/missing.jks')
+            storePassword keyProps['storePassword']
+            keyAlias keyProps['keyAlias']
+            keyPassword keyProps['keyPassword']
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// The app itself uses no libraries; these run the unit tests on the PC only.
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
+
+tasks.register('copyApk', Copy) {
+    from(layout.buildDirectory.file('outputs/apk/release/app-release.apk')) { rename { 'NJ-BMS.apk' } }
+    into rootProject.file('apk')
+}
+afterEvaluate {
+    tasks.named('assembleRelease') { finalizedBy 'copyApk' }
+}

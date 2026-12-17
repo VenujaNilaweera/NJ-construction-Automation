@@ -1,22 +1,24 @@
 'use client';
-// TEST SIMULATION of command -> confirmed feedback. Replace with the real API + WebSocket feedback:
-// `send` should POST the command and `confirmed` should come from equipment feedback, never from the click.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-/** Simulated time for equipment to confirm a command. */
-export const FEEDBACK_MS = 1800;
+/** How long to wait for the equipment (the PLC needs up to 10 s to detect a pump trip) before giving the toggle back to the operator. */
+export const FEEDBACK_TIMEOUT_MS = 15000;
 
-export function useSimulatedFeedback(initial: boolean) {
-  const [confirmed, setConfirmed] = useState(initial);
-  const [commanded, setCommanded] = useState(initial);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const send = (target: boolean) => {
-    setCommanded(target);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setConfirmed(target), FEEDBACK_MS);
-  };
-  /** Force both to `value` at once (e.g. a trip stops the equipment): cancels any command in flight. */
-  const reset = (value: boolean) => { window.clearTimeout(timer.current); setCommanded(value); setConfirmed(value); };
-  return { confirmed, commanded, pending: confirmed !== commanded, send, reset };
+/**
+ * Command / confirmed state for one piece of equipment.
+ * `confirmed` and `commanded` come from the PLC via the backend; `send` posts the command. "Starting…" lasts until the PLC
+ * confirms, but at most FEEDBACK_TIMEOUT_MS: after that `pending` is false again, so the toggle is never locked, and
+ * `noFeedback` is true while the request and the confirmed state still disagree.
+ * `commanded` null = the data source does not know the request, so nothing is ever pending.
+ */
+export function useEquipmentFeedback(confirmed: boolean, commanded: boolean | null, send: (target: boolean) => void) {
+  const mismatch = commanded !== null && confirmed !== commanded;
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    setTimedOut(false);
+    if (!mismatch) return;
+    const t = window.setTimeout(() => setTimedOut(true), FEEDBACK_TIMEOUT_MS);
+    return () => window.clearTimeout(t);
+  }, [mismatch, commanded]);
+  return { confirmed, commanded, pending: mismatch && !timedOut, noFeedback: mismatch && timedOut, send };
 }

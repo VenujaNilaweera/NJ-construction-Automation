@@ -1,5 +1,5 @@
 'use client';
-// SAMPLE alarm state shared by every screen (Alarms page, toast, main-menu chip, pump card), so a change shows up everywhere at once.
+// Alarm state shared by every screen (Alarms page, toast, main-menu chip, pump card), so a change shows up everywhere at once.
 //
 // INTEGRATION (backend): feed this store from the alarm WebSocket/API. `setAlarmActive(id, active)` is the one entry point:
 //   - the PLC (LOGO!) reports a fault   -> setAlarmActive(id, true)   (toast, sound, red cards, counts appear)
@@ -8,10 +8,18 @@
 // voltage, so both raise and clear by themselves. `acknowledge` only silences (toast and sound), it never clears.
 import { useSyncExternalStore } from 'react';
 import type { AlarmItem, AlarmLogEntry } from './types';
-import { alarmLog as seedLog, alarms as seedItems } from './mock';
+
+/** The alarms of this building. All start normal; the real state arrives with the first poll (lib/api/AlarmFeed.tsx). */
+const ALARMS: AlarmItem[] = [
+  { id: 'sump', kind: 'sump', name: 'Water Sump Low Level Alarm', source: 'Water sump · low level', active: false },
+  { id: 'tank', kind: 'tank', name: 'Overhead Tank Low Level Alarm', source: 'Overhead tank · low level', active: false },
+  { id: 'pump', kind: 'pump', name: 'Water Pump Trip Alarm', source: 'Water pump · motor trip', active: false },
+  { id: 'solar', kind: 'solar', name: 'Solar Failure Alarm', source: 'Solar meter · no reading', active: false },
+  { id: 'temp', kind: 'temp', name: 'Server Room Temperature Alarm', source: 'Server room · temperature', active: false },
+];
 
 interface AlarmState { items: AlarmItem[]; acknowledged: string[]; log: AlarmLogEntry[] }
-let state: AlarmState = { items: seedItems, acknowledged: [], log: seedLog };
+let state: AlarmState = { items: ALARMS, acknowledged: [], log: [] };
 const subs = new Set<() => void>();
 const set = (next: AlarmState) => { state = next; subs.forEach(f => f()); };
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
@@ -32,4 +40,13 @@ export function setAlarmActive(id: string, active: boolean) {
     acknowledged: state.acknowledged.filter(a => a !== id),
     log: [{ id: `${active ? 'raise' : 'clear'}-${id}-${t}`, name: item.name.replace(/ Alarm$/, ''), state: active ? 'Alarm' : 'Normal', when }, ...state.log],
   });
+}
+
+/**
+ * First reply from the backend: take the alarm states as they are, without log entries
+ * (we do not know when they were raised). Active alarms still show the toast and sound until acknowledged.
+ */
+export function loadAlarmStates(states: { id: string; active: boolean }[]) {
+  const byId = new Map(states.map(a => [a.id, a.active]));
+  set({ ...state, items: state.items.map(i => (byId.has(i.id) ? { ...i, active: byId.get(i.id)! } : i)) });
 }

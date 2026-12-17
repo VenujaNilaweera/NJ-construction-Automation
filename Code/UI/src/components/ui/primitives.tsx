@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import type { ReactNode, CSSProperties } from 'react';
+import { useLayoutEffect, useRef, type ReactNode, type CSSProperties } from 'react';
 import { Icon, type IconName } from './Icon';
 
 export function Card({ title, right, children, className = '', style }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; style?: CSSProperties }) {
@@ -29,7 +29,23 @@ export function Check({ checked, onChange, label }: { checked: boolean; onChange
   );
 }
 export function Segmented<T extends string>({ items, value, onChange }: { items: readonly T[]; value: T; onChange?: (v: T) => void }) {
-  return <div className="seg2" role="tablist">{items.map(i => <button key={i} role="tab" aria-selected={i === value} className={i === value ? 'sel' : ''} onClick={() => onChange?.(i)}>{i}</button>)}</div>;
+  const box = useRef<HTMLDivElement>(null);
+  // The highlight glides to the chosen item.
+  useLayoutEffect(() => {
+    const el = box.current;
+    const place = () => {
+      const chosen = el?.querySelector<HTMLElement>('.sel');
+      if (!el || !chosen) return;
+      el.style.setProperty('--x', `${chosen.offsetLeft}px`);
+      el.style.setProperty('--w', `${chosen.offsetWidth}px`);
+    };
+    place();
+    if (!el) return;
+    const size = new ResizeObserver(place); // text gets its final width when the font has loaded
+    size.observe(el);
+    return () => size.disconnect();
+  }, [value, items.length]);
+  return <div className="seg2 glide" role="tablist" ref={box}>{items.map(i => <button key={i} role="tab" aria-selected={i === value} className={i === value ? 'sel' : ''} onClick={() => onChange?.(i)}>{i}</button>)}</div>;
 }
 export function RouteTabs({ items, active }: { items: { label: string; href: string; icon: IconName }[]; active: string }) {
   return <div className="seg2">{items.map(t => <Link key={t.href} href={t.href} className={t.href === active ? 'sel' : ''}><Icon name={t.icon} size={18} />{t.label}</Link>)}</div>;
@@ -39,9 +55,9 @@ export function ActionButton({ icon, children, href, onClick, trailing, classNam
   const cls = `sbtn ${className}`.trim();
   return href ? <Link className={cls} href={href}>{inner}</Link> : <button type="button" className={cls} onClick={onClick}>{inner}</button>;
 }
-export function ReportButton({ icon = 'file', children, href, onClick, style }: { icon?: IconName; children: ReactNode; href?: string; onClick?: () => void; style?: CSSProperties }) {
+export function ReportButton({ icon = 'file', children, href, onClick, style, disabled }: { icon?: IconName; children: ReactNode; href?: string; onClick?: () => void; style?: CSSProperties; disabled?: boolean }) {
   const inner = <><Icon name={icon} />{children}</>;
-  return href ? <Link className="report" href={href} style={style}>{inner}</Link> : <button type="button" className="report" style={style} onClick={onClick}>{inner}</button>;
+  return href ? <Link className="report" href={href} style={style}>{inner}</Link> : <button type="button" className="report" style={style} disabled={disabled} onClick={onClick}>{inner}</button>;
 }
 export const IconButton = ({ icon, label, size, onClick }: { icon: IconName; label: string; size?: 'sm'; onClick?: () => void }) =>
   <button type="button" className={`ib ${size ?? ''}`} aria-label={label} title={label} onClick={onClick}><Icon name={icon} size={size ? 18 : 20} /></button>;

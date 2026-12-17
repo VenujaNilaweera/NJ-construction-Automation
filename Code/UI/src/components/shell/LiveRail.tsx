@@ -1,16 +1,15 @@
 import Link from 'next/link';
 import type { RailGroup } from '@/lib/types';
 import { Icon } from '@/components/ui/Icon';
-import { SIMULATION } from '@/lib/config';
-/** Left "Live status" rail. Presentational: pass groups from a live-data hook. */
-export function LiveRail({ groups }: { groups: RailGroup[] }) {
+/** Left "Live status" rail. Presentational: pass groups from a live-data hook. `note`: shown when the values are not live plant values. */
+export function LiveRail({ groups, note }: { groups: RailGroup[]; note?: string }) {
   return (
     <aside className="rail">
       <div>
         <div style={{ fontSize: 28, fontWeight: 700 }}>Live status</div>
-        {SIMULATION && (
+        {note && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 13, letterSpacing: '.12em', color: '#F7A94B', fontWeight: 600 }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#F28C28' }} />SAMPLE READINGS
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#F28C28' }} />{note}
           </div>
         )}
       </div>
@@ -22,7 +21,6 @@ export function LiveRail({ groups }: { groups: RailGroup[] }) {
       ))}
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <Link className="rail-set" href="/settings/"><Icon name="settings" size={20} />Settings</Link>
-        {SIMULATION && <div style={{ fontSize: 13, color: 'var(--rail-note)' }}>Illustrative values · Not live</div>}
       </div>
     </aside>
   );

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { drawing, useEquipmentStyle } from '@/lib/equipmentStyle';
 
 /**
  * Equipment drawing inlined from /public/equipment/*.svg so its tagged parts can be driven
@@ -16,7 +17,9 @@ const load = (src: string) => {
 };
 let seq = 0;
 
-export function EquipmentArt({ src, label, apply, applyKey }: { src: string; label: string; apply?: (svg: SVGSVGElement) => void; applyKey: string }) {
+export function EquipmentArt({ src: base, label, apply, applyKey }: { src: string; label: string; apply?: (svg: SVGSVGElement) => void; applyKey: string }) {
+  const [style] = useEquipmentStyle();
+  const src = drawing(base, style); // the drawing set chosen in Settings > Appearance
   const host = useRef<HTMLDivElement>(null); const [svg, setSvg] = useState<SVGSVGElement | null>(null);
   useEffect(() => {
     let live = true; const ns = `eq${++seq}-`;
