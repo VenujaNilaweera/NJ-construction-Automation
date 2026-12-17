@@ -1,12 +1,5 @@
-/**
- * SIMULATION: the one switch between the design / simulation build and the final UI.
- *
- *   true   Sample data and simulated PLC feedback, and the on-screen labels that say so
- *          ("Sample values · Not live", "Test · …" chips, the simulate-the-PLC buttons, "Design preview" in the footer).
- *   false  Final look. Every one of those labels and test controls is hidden.
- *
- * Before going live: connect the data hooks to the backend (see docs/INTEGRATION-GUIDE.md), then set this to false.
- * Places that still use sample or simulated sources are marked with `SIMULATION` or "SAMPLE" / "TEST SIMULATION" comments:
- *   lib/mock.ts, lib/mockHistory.ts, lib/alarmStore.ts, lib/useFeedback.ts, components/lights/LightsView.tsx.
- */
-export const SIMULATION = true;
+/** Backend address. The backend runs on the same PC as the UI. Override at build time with NEXT_PUBLIC_API_BASE. */
+export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? 'http://127.0.0.1:8000';
+
+/** How often the screens ask the backend for fresh values (ms). */
+export const POLL_MS = 1000;

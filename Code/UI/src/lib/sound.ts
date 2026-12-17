@@ -20,6 +20,15 @@ const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f
 /** [muted, setMuted] — safe for server render (starts unmuted, corrects on the client). */
 export const useMuted = () => [useSyncExternalStore(subscribe, isMuted, () => false), setMuted] as const;
 
+let reminderAudio: HTMLAudioElement | null = null;
+/** Soft three-note bell for maintenance reminders. The mute switch silences it too. */
+export function playReminderChime() {
+  if (typeof window === 'undefined' || isMuted()) return;
+  reminderAudio ??= new Audio('/alarms/reminder.wav');
+  reminderAudio.currentTime = 0;
+  void reminderAudio.play().catch(() => { /* Audio unavailable or blocked by the browser. */ });
+}
+
 /** Play the bundled two-tone alarm while sound is enabled. */
 export function playAlarmChime() {
   if (typeof window === 'undefined' || isMuted()) return;

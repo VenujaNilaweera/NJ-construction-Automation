@@ -1,0 +1,42 @@
+FUNCTION "CloudCommand" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+// Takes commands from AWS and sets the command bits. Call it in OB1 after LMQTT_Client.
+// It looks for "pc":1 "vc":1 "ci":1 "co":1 (or :0) in the received message.
+   VAR_INPUT
+      MessageStatus : USInt;   // "LMQTT_Client_DB".receivedMsgStatus, 1 for one cycle = new message
+      MessageLength : UDInt;   // "LMQTT_Client_DB".receivedMsgDataLen
+   END_VAR
+   VAR_TEMP
+      index : DInt;
+      key1 : Byte;
+      key2 : Byte;
+      on : Bool;
+   END_VAR
+
+BEGIN
+IF (#MessageStatus = 1) AND (#MessageLength >= 6) THEN
+    FOR #index := 0 TO UDINT_TO_DINT(#MessageLength) - 6 DO
+        // Pattern: " key1 key2 " : 0 or 1
+        IF ("MqttData".RecvMsg[#index] = 16#22)
+            AND ("MqttData".RecvMsg[#index + 3] = 16#22)
+            AND ("MqttData".RecvMsg[#index + 4] = 16#3A)
+            AND (("MqttData".RecvMsg[#index + 5] = 16#30) OR ("MqttData".RecvMsg[#index + 5] = 16#31))
+        THEN
+            #key1 := "MqttData".RecvMsg[#index + 1];
+            #key2 := "MqttData".RecvMsg[#index + 2];
+            #on := "MqttData".RecvMsg[#index + 5] = 16#31;
+
+            IF (#key1 = 16#70) AND (#key2 = 16#63) THEN       // pc: pump
+                %M0.2 := #on;
+            ELSIF (#key1 = 16#76) AND (#key2 = 16#63) THEN    // vc: valve
+                %M0.1 := #on;
+            ELSIF (#key1 = 16#63) AND (#key2 = 16#69) THEN    // ci: indoor lights
+                %M0.7 := #on;
+            ELSIF (#key1 = 16#63) AND (#key2 = 16#6F) THEN    // co: outdoor lights
+                %M1.1 := #on;
+            END_IF;
+        END_IF;
+    END_FOR;
+END_IF;
+END_FUNCTION

@@ -1,0 +1,65 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "D:/intern/projects/NJ Project/Code/Backend/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--app-dir",
+        "D:/intern/projects/NJ Project/Code/Backend",
+        "--port",
+        "8000"
+      ],
+      "port": 8000,
+      "url": "http://localhost:8000"
+    },
+    {
+      "name": "ui",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "D:/intern/projects/NJ Project/Code/UI",
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "android-preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8123",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:/intern/projects/NJ Project/Code/Android"
+      ],
+      "port": 8123
+    },
+    {
+      "name": "live-backend-demo",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "D:\\project\\DIMO Live Monitor\\tools\\dev_demo.cmd"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "live-ui",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "D:/project/DIMO Live Monitor/UI",
+        "run",
+        "dev"
+      ],
+      "port": 3010
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+
+# AWS certificates and private keys
+/AWS/
+*.pem
+*.pem.crt
+*.pem.key
+*.p12
+
+# Private notes with passwords
+/docs/login data and ednpoint.txt
+/docs/New Text Document.txt
+
+# TIA Portal project and backups: they contain the AWS connection details
+/Code/PLC/NJ project/
+/Code/PLC/NJ project.backup/

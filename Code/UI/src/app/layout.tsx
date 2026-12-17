@@ -2,6 +2,11 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/shell/ThemeProvider';
 import { DemoAlarmNotification } from '@/components/alarms/AlarmNotification';
+import { LoginDialog } from '@/components/login/LoginDialog';
+import { ShutdownDialog } from '@/components/login/ShutdownDialog';
+import { ReminderBell } from '@/components/schedule/ReminderBell';
+import { PageTransitions } from '@/components/shell/PageTransitions';
+import { AlarmFeed } from '@/lib/api/AlarmFeed';
 import '@fontsource-variable/inter';
 import './globals.css';
 
@@ -16,7 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="preload" as="image" href="/images/building-hero.jpg" fetchPriority="high" />
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('nj-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}" }} />
       </head>
-      <body><ThemeProvider>{children}<DemoAlarmNotification /></ThemeProvider></body>
+      <body><ThemeProvider>{children}<AlarmFeed /><DemoAlarmNotification /><ReminderBell /><PageTransitions /><LoginDialog /><ShutdownDialog /></ThemeProvider></body>
     </html>
   );
 }

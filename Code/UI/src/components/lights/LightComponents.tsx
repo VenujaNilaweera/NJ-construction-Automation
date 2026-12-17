@@ -22,7 +22,7 @@ export function LightTile({ light, onToggle, onLabel }: { light: LightItem; onTo
   return (
     <button type="button" className="lx-tile" aria-pressed={light.on} aria-busy={pending} data-pending={pending || undefined}
       aria-label={`${light.name} ${light.on ? 'on' : 'off'}${pending ? ', command sent, waiting for confirmation' : ''}`}
-      disabled={pending} onClick={() => onToggle?.(light.id)}>
+      disabled={pending || light.readOnly} onClick={() => onToggle?.(light.id)}>
       <span className="lx-bulb" ref={bulb}><Icon name="bulb" size={44} strokeWidth={1.8} /></span>
       <span className="lx-text"><b>{light.name}</b><i>{state}</i></span>
     </button>

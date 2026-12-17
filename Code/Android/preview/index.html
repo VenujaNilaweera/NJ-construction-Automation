@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<!-- PC preview with pretend data, not in the APK. No CSP here.="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' file:; -->
+<title>NJ BMS</title>
+<script>document.documentElement.dataset.theme = location.hash === '#light' ? 'light' : 'dark'</script>
+<link rel="stylesheet" href="../app/src/main/assets/app.css">
+</head>
+<body>
+<div id="app">
+  <header id="top"></header>
+  <div id="notice" role="status" hidden></div>
+  <main id="screen"></main>
+  <footer id="bar"></footer>
+</div>
+<div id="toast" role="alert" hidden></div>
+<div id="sheet" hidden></div>
+<script src="mock.js"></script>
+<script src="../app/src/main/assets/art.js"></script>
+<script src="../app/src/main/assets/app.js"></script>
+<script>mock.push(); if (q.get('screen')) NJ.open(q.get('screen'));</script>
+<script>if (q.get('meter')) setTimeout(() => { document.getElementById('screen').scrollTop = 9999; }, 50);</script>
+</body>
+</html>

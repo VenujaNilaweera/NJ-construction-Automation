@@ -1,5 +1,6 @@
 'use client';
 import { Icon } from '@/components/ui/Icon';
+import { LoginButton } from '@/components/login/LoginButton';
 import { useTheme } from './ThemeProvider';
 import { useMuted } from '@/lib/sound';
 
@@ -9,13 +10,13 @@ export function TitleBar({ page }: { page?: string }) {
   return (
     <header className="titlebar">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 10 }}>
-        <img src="/connectivity/this-pc.svg" alt="DIMO BMS" width={32} height={32} style={{ flexShrink: 0 }} />
         <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--bar-txt)' }}>NJ Consultants</span>
         <span style={{ fontSize: 12, color: 'var(--bar-mut)' }}>/</span>
         <span style={{ fontSize: 12, color: 'var(--bar-mut)' }}>Building Management System</span>
         {page && <><span style={{ fontSize: 12, color: 'var(--bar-mut)' }}>/</span><span style={{ fontSize: 12, fontWeight: 600, color: 'var(--bar-txt)' }}>{page}</span></>}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+        <LoginButton />
         <button className="mute" onClick={() => setMuted(!muted)} aria-pressed={muted} aria-label={muted ? 'Unmute alarm sound' : 'Mute alarm sound'} title={muted ? 'Alarm sound is off. Click to turn on' : 'Alarm sound is on. Click to mute'}><Icon name={muted ? 'mute' : 'sound'} size={14} /></button>
         <button className="theme" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); toggle({ x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} aria-label="Switch theme"><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={13} />{theme === 'dark' ? 'Light' : 'Dark'}</button>
         <button className="wc" aria-label="Minimize" onClick={() => window.njDesktop?.minimize()}><Icon name="min" size={12} /></button>

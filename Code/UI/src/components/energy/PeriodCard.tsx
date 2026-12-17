@@ -8,7 +8,7 @@ export function PeriodCard({ p }: { p: PeriodSummary }) {
       {p.rows.map(r => (
         <div className="prow" key={r.name}>
           <span style={{ color: 'var(--mut2)', fontWeight: 500 }}>{r.name}</span>
-          <span style={{ height: 8, borderRadius: 4, background: 'var(--line)', display: 'block' }}><span style={{ display: 'block', height: 8, borderRadius: 4, background: kindColor[r.kind], width: `${Math.min(parseFloat(r.pct), 100)}%` }} /></span>
+          <span style={{ height: 8, borderRadius: 4, background: 'var(--line)', display: 'block' }}><span style={{ display: 'block', height: 8, borderRadius: 4, background: kindColor[r.kind], width: `${Math.min(parseFloat(r.pct) || 0, 100)}%` }} /></span>
           <span style={{ textAlign: 'right', fontWeight: 600, color: 'var(--txt)' }}>{r.kwh} kWh</span><span style={{ textAlign: 'right' }}>{r.pct} %</span>
         </div>
       ))}

@@ -32,13 +32,20 @@ export const trendChart = (t: TrendData, metric: HistoryMetric, compare: boolean
   const li = lastIdx(t.current);
   if (metric.chart === 'line') {
     const lim = metric.limit;
+    const fromZero = metric.id !== 'voltage' && metric.id !== 'now' && !lim; // power and current fill up from 0; voltage is zoomed to its range
+    const few = t.current.filter(v => v !== null).length < 3; // a lone point has no line, so mark it
+    const fade = { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: `${p.lift}73` }, { offset: 1, color: `${p.lift}05` }] };
     return {
-      grid: { ...grid, top: 30, left: 52 }, tooltip,
-      xAxis: xAxisFor(t, p),
-      yAxis: { type: 'value', scale: true, ...axis(p), splitLine: { lineStyle: { color: p.line } }, ...yName(t.unit, p),
-        min: (v: { min: number }) => Math.floor(lim ? Math.min(v.min, lim.value) : v.min), max: (v: { max: number }) => Math.ceil(lim ? Math.max(v.max, lim.value) : v.max) },
-      series: [{ name: metric.label, type: 'line', showSymbol: false, smooth: false, connectNulls: false, data: t.current as never, lineStyle: { width: 3, color: p.lift }, itemStyle: { color: p.lift }, areaStyle: { color: p.lift, opacity: .12 },
-        markLine: { ...nowLine, data: [...now, ...(lim ? [{ yAxis: lim.value, lineStyle: { color: p.gen, type: 'dashed' as const }, label: { color: p.gen, formatter: lim.label, position: 'insideEndTop' as const } }] : [])] } as never }],
+      animation: false, // redrawn every time new minutes arrive
+      grid: { ...grid, top: 30, left: 52, right: 24 },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: p.mut } }, valueFormatter: v => fmtV(v as number | null, t.unit) },
+      xAxis: { type: 'category', boundaryGap: false, data: t.labels, ...axis(p), axisLabel: { color: p.mut, fontSize: 12, hideOverlap: true } },
+      yAxis: { type: 'value', scale: !fromZero, ...axis(p), splitLine: { lineStyle: { color: p.line } }, ...yName(t.unit, p),
+        min: fromZero ? 0 : (v: { min: number }) => Math.floor(lim ? Math.min(v.min, lim.value) : v.min - 1),
+        max: fromZero ? undefined : (v: { max: number }) => Math.ceil(lim ? Math.max(v.max, lim.value) : v.max + 1) },
+      series: [{ name: metric.label, type: 'line', showSymbol: few, symbolSize: 7, smooth: 0.35, smoothMonotone: 'x', connectNulls: false, data: t.current as never,
+        lineStyle: { width: 2, color: p.lift }, itemStyle: { color: p.lift }, areaStyle: { color: fade as never, origin: 'start' },
+        markLine: lim ? { symbol: 'none', silent: true, data: [{ yAxis: lim.value, lineStyle: { color: p.gen, type: 'dashed' }, label: { color: p.gen, formatter: lim.label, position: 'insideEndTop' } }] } as never : undefined }],
     };
   }
   const dense = t.labels.length > 24; const w = compare ? (dense ? 7 : t.labels.length > 7 ? 9 : 22) : dense ? 12 : t.labels.length > 7 ? 20 : 40;
@@ -47,22 +54,22 @@ export const trendChart = (t: TrendData, metric: HistoryMetric, compare: boolean
   return { grid: { ...grid, top: 30, left: 52 }, tooltip, xAxis: xAxisFor(t, p), yAxis: { type: 'value', ...axis(p), splitLine: { lineStyle: { color: p.line } }, ...yName(t.unit, p) }, series: [...prev, cur] };
 };
 
-/** Electricity use: stacked by load (building / AC / car charger). */
+/** Electricity use: stacked by load (building / AC). */
 export const loadChart = (e: ElectricityData, nowAt: number | null) => (p: Palette): EChartsOption => {
   const dense = e.labels.length > 24; const w = dense ? 12 : e.labels.length > 7 ? 24 : 44;
   const li = lastIdx(e.building);
   const mk = (name: string, data: (number | null)[], color: string, top?: boolean) => ({ name, type: 'bar' as const, stack: 'load', barWidth: w, data: data.map((v, i) => (v !== null && i === li ? { value: v, itemStyle: { opacity: .5 } } : v)) as never, itemStyle: { color, borderRadius: top ? [4, 4, 0, 0] : 0 } });
   return {
     grid: { ...grid, top: 30, left: 52 },
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => `${v} kWh` },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmtV(v as number | null, 'kWh') },
     xAxis: xAxisFor(e, p), yAxis: { type: 'value', ...axis(p), splitLine: { lineStyle: { color: p.line } }, ...yName('kWh', p) },
-    series: [mk('Building', e.building, p.lift), mk('AC', e.ac, p.gen), { ...mk('Car charger', e.car, p.car, true), markLine: nowAt === null ? undefined : { symbol: 'none', silent: true, lineStyle: { color: p.now, type: 'dashed' }, label: { color: p.now, formatter: 'Now' }, data: [{ xAxis: nowAt }] } as never }],
+    series: [mk('Building', e.building, p.lift), { ...mk('AC', e.ac, p.gen, true), markLine: nowAt === null ? undefined : { symbol: 'none', silent: true, lineStyle: { color: p.now, type: 'dashed' }, label: { color: p.now, formatter: 'Now' }, data: [{ xAxis: nowAt }] } as never }],
   };
 };
 
 /** Running total this period against the previous period. */
 export const runningChart = (e: ElectricityData) => (p: Palette): EChartsOption => ({
-  grid: { ...grid, top: 30, left: 52 }, tooltip: { trigger: 'axis', valueFormatter: v => `${v} kWh` },
+  grid: { ...grid, top: 30, left: 52 }, tooltip: { trigger: 'axis', valueFormatter: v => fmtV(v as number | null, 'kWh') },
   xAxis: xAxisFor(e, p), yAxis: { type: 'value', ...axis(p), splitLine: { lineStyle: { color: p.line } }, ...yName('kWh', p) },
   series: [
     { name: e.previousName, type: 'line', showSymbol: false, lineStyle: { type: 'dashed', width: 2, color: p.mut }, data: e.runningBefore as never },
@@ -70,7 +77,7 @@ export const runningChart = (e: ElectricityData) => (p: Palette): EChartsOption 
   ],
 });
 export const loadDonut = (parts: { name: string; value: number }[], total: string, p2: (p: Palette) => string[]) => (p: Palette): EChartsOption => ({
-  tooltip: { trigger: 'item', valueFormatter: v => `${v} kWh` },
+  tooltip: { trigger: 'item', valueFormatter: v => fmtV(v as number | null, 'kWh') },
   series: [{ type: 'pie', radius: ['62%', '84%'], padAngle: 2, itemStyle: { borderRadius: 4 }, color: p2(p),
     label: { show: true, position: 'center', formatter: `{v|${total}}\n{u|kWh used}`, rich: { v: { fontSize: 32, fontWeight: 700, color: p.txt }, u: { fontSize: 12, color: p.mut } } }, labelLine: { show: false }, emphasis: { label: { show: true } }, data: parts }],
 });
